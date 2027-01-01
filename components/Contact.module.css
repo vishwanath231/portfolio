@@ -1,0 +1,119 @@
+.contact {
+  min-height: 100svh;
+  padding-top: calc(var(--header) + clamp(1.5rem, 5vh, 4rem));
+  padding-bottom: clamp(1.5rem, 4vh, 3rem);
+  grid-template-rows: auto 1fr auto;
+  row-gap: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+/* Three lines at three widths of one typeface. */
+.closing {
+  grid-column: 1 / -1;
+  font-size: min(11.4vw, 17svh);
+  white-space: nowrap;
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.closing > span:nth-child(1) {
+  font-stretch: 62%;
+}
+
+.closing > span:nth-child(2) {
+  font-stretch: 125%;
+  font-size: 0.74em;
+  margin-left: calc((100% + var(--gap)) / 12);
+}
+
+.closing > span:nth-child(3) {
+  font-stretch: 62%;
+  width: fit-content;
+  margin-left: auto;
+}
+
+.email {
+  grid-column: 1 / -1;
+  align-self: end;
+  container-type: inline-size;
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* Sized from its width in letters, so the address always runs the full measure. */
+.email a {
+  display: inline-block;
+  font-size: min(calc(100cqw / (var(--n) * 0.43)), 30svh);
+  text-decoration-thickness: 0.035em;
+  text-underline-offset: 0.12em;
+}
+
+.email a:hover {
+  text-decoration-thickness: 0.07em;
+}
+
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+
+.copy {
+  min-width: 13.5rem;
+  padding: 0.85rem 1.3rem;
+  background: var(--charcoal);
+  color: var(--lime);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.copy:hover {
+  color: var(--paper);
+}
+
+.actions ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+.actions li a {
+  display: inline-block;
+  padding: 0.6rem 0;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .contact {
+    padding-bottom: calc(var(--footbar) + 1.5rem);
+  }
+
+  .closing {
+    font-size: 22vw;
+  }
+
+  .closing > span:nth-child(2) {
+    font-size: 0.48em;
+    margin-left: 0;
+  }
+
+  .closing > span:nth-child(3) {
+    font-size: 0.86em;
+  }
+
+  .copy {
+    width: 100%;
+  }
+
+  .actions > span {
+    width: 100%;
+  }
+}

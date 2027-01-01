@@ -1,0 +1,213 @@
+.entry {
+  padding-bottom: calc(var(--chapter) * 1.25);
+  row-gap: clamp(2rem, 6vh, 4rem);
+}
+
+/* Full-bleed by default: from the rail to the right edge. */
+.plate {
+  grid-column: 1 / -1;
+  margin-left: calc(var(--pad) * -1);
+  margin-right: calc(var(--pad) * -1);
+}
+
+.disclaimer {
+  padding: 0.6rem var(--pad) 0;
+}
+
+.heading {
+  grid-column: 1 / span 8;
+}
+
+.heading a {
+  text-decoration: none;
+}
+
+.heading a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.04em;
+  text-underline-offset: 0.08em;
+}
+
+.facts {
+  grid-column: 9 / -1;
+  align-self: end;
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.open {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.85rem 1.3rem;
+  background: var(--lime);
+  color: var(--charcoal);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color var(--micro);
+}
+
+.open:hover {
+  background: var(--paper);
+}
+
+.metrics {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 2rem var(--gap);
+}
+
+/* 02: demo on the right, everything else in a narrow column beside it. */
+.depth {
+  grid-template-rows: 1fr auto auto;
+}
+
+.depth .plate {
+  --plate-height: max(36rem, 86svh);
+  grid-column: 5 / -1;
+  grid-row: 1 / span 3;
+  margin-left: 0;
+}
+
+.depth .disclaimer {
+  padding-left: 0;
+}
+
+.depth .heading,
+.depth .facts,
+.depth .metrics {
+  grid-column: 1 / span 4;
+}
+
+.depth .heading {
+  align-self: start;
+}
+
+.depth .heading h3 {
+  font-size: clamp(3rem, 5.6vw, 6.5rem);
+}
+
+.depth .metrics {
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+/* 03: two results, set against the far edge. */
+.aperture .heading {
+  grid-column: 1 / span 7;
+}
+
+.aperture .metrics {
+  grid-column: 7 / -1;
+}
+
+/* 04: the flagship. Title first, then the system, then results at full width. */
+.slit .heading {
+  grid-column: 1 / span 8;
+  grid-row: 1;
+}
+
+.slit .heading h3 {
+  font-size: clamp(4.5rem, 13vw, 15rem);
+}
+
+.slit .facts {
+  grid-row: 1;
+}
+
+.slit .metrics {
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 6vh, 4rem);
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .heading,
+  .aperture .heading,
+  .slit .heading {
+    grid-column: 1 / span 5;
+  }
+
+  .facts {
+    grid-column: 6 / -1;
+  }
+
+  .aperture .metrics {
+    grid-column: 3 / -1;
+  }
+
+  .depth {
+    grid-template-rows: none;
+  }
+
+  .depth .plate {
+    --plate-height: 62svh;
+    grid-column: 2 / -1;
+    grid-row: auto;
+  }
+
+  .depth .heading {
+    grid-column: 1 / span 5;
+  }
+
+  .depth .facts {
+    grid-column: 6 / -1;
+  }
+
+  .depth .metrics {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .entry,
+  .depth {
+    grid-template-rows: none;
+  }
+
+  .depth .plate {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    --plate-height: max(32rem, 76svh);
+    margin-left: calc(var(--pad) * -1);
+  }
+
+  .depth .disclaimer {
+    padding-left: var(--pad);
+  }
+
+  .heading,
+  .aperture .heading,
+  .slit .heading,
+  .depth .heading,
+  .metrics,
+  .aperture .metrics,
+  .depth .metrics {
+    grid-column: 1 / -1;
+  }
+
+  .heading h3,
+  .depth .heading h3,
+  .slit .heading h3 {
+    font-size: clamp(3.25rem, 17vw, 7rem);
+  }
+
+  .facts,
+  .depth .facts {
+    grid-column: 2 / -1;
+    grid-row: auto;
+  }
+
+  .slit .heading {
+    grid-row: auto;
+    order: -2;
+  }
+
+  .slit .facts {
+    grid-row: auto;
+    order: -1;
+  }
+}

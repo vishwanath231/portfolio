@@ -1,0 +1,77 @@
+.index {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  top: var(--header);
+  bottom: 0;
+  width: var(--rail);
+  pointer-events: none;
+}
+
+.marker {
+  --progress: 0;
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(var(--progress) * (100% - 19rem)));
+}
+
+.label {
+  position: absolute;
+  top: 1rem;
+  right: 1.05rem;
+  display: flex;
+  gap: 0.9em;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font: 400 var(--text-note) / 1.2 var(--mono);
+  font-stretch: 75%;
+  animation: settle 450ms var(--ease-out);
+}
+
+.label b {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label {
+    animation: none;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(1.2rem);
+  }
+}
+
+@media (max-width: 767px) {
+  .index {
+    inset: auto 0 0;
+    width: auto;
+    height: calc(var(--footbar) + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--hairline);
+  }
+
+  .marker {
+    transform: none;
+  }
+
+  .marker::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0 auto;
+    height: 2px;
+    background: var(--signal);
+    transform: scaleX(var(--progress));
+    transform-origin: left;
+  }
+
+  .label {
+    position: static;
+    writing-mode: horizontal-tb;
+    padding: 0 var(--pad);
+    line-height: var(--footbar);
+  }
+}

@@ -1,0 +1,79 @@
+.value > span {
+  display: inline-block;
+}
+
+.metric p {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  min-height: 3.6rem;
+}
+
+.value {
+  font-size: clamp(3rem, 4.6vw, 5rem);
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.label {
+  font-size: 1rem;
+  line-height: 1.2;
+  max-width: 13em;
+}
+
+.track {
+  height: 6px;
+  margin-top: 0.9rem;
+  background: linear-gradient(var(--hairline), var(--hairline)) bottom / 100% 1px no-repeat;
+}
+
+.track i {
+  display: block;
+  width: var(--share);
+  height: 100%;
+  background: var(--lime);
+  transform-origin: left;
+}
+
+:root[data-theme="paper"] .track i {
+  background: var(--fg);
+}
+
+.track i[data-ticks] {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lime) 0 calc(100% / var(--n) - 4px),
+    transparent calc(100% / var(--n) - 4px) calc(100% / var(--n))
+  );
+}
+
+.large p {
+  min-height: 0;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+
+.large .value {
+  font-size: clamp(4.5rem, 11vw, 12rem);
+}
+
+.large .label {
+  font-size: var(--text-lead);
+  max-width: 16em;
+}
+
+.large .track {
+  height: 12px;
+  margin-top: 1.1rem;
+}
+
+@media (max-width: 767px) {
+  .large p {
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+}

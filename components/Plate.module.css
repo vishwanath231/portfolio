@@ -1,0 +1,62 @@
+.plate {
+  position: relative;
+  height: var(--plate-height, max(34rem, calc(100svh - var(--header))));
+}
+
+.stage {
+  position: relative;
+  height: 100%;
+}
+
+/* The plate fixes the height, so a demo off screen can skip layout and paint. */
+.frame {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  content-visibility: auto;
+}
+
+.depth .stage {
+  perspective: 1400px;
+}
+
+.cutout {
+  visibility: hidden;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cutout clipPath text {
+  visibility: visible;
+}
+
+.cutout text {
+  font-size: min(78svh, 96vw);
+  font-stretch: 62%;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .plate.aperture {
+    height: 220svh;
+  }
+
+  .aperture .stage {
+    position: sticky;
+    top: var(--header);
+    height: var(--plate-height, calc(100svh - var(--header)));
+  }
+}
+
+@media (max-width: 767px) {
+  .plate {
+    --plate-height: max(34rem, calc(100svh - var(--header) - var(--footbar)));
+  }
+
+  .plate.aperture {
+    --plate-height: calc(100svh - var(--header) - var(--footbar));
+  }
+}

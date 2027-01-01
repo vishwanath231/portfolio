@@ -1,0 +1,349 @@
+.intake {
+  --u: min(1cqw, 1.7cqh);
+  position: relative;
+  height: 100%;
+  container-type: size;
+  background: var(--paper);
+  color: var(--charcoal);
+  overflow: hidden;
+  font-size: 1rem;
+}
+
+.marks {
+  position: absolute;
+  left: 3.5cqw;
+  top: 7cqh;
+  width: 20cqw;
+  height: 70cqh;
+}
+
+.marks path {
+  stroke: rgb(16 17 19 / 0.28);
+  stroke-width: 2;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Processed mail fills down the field as the order moves along. */
+.marks .read {
+  stroke: var(--charcoal);
+  clip-path: inset(0 0 calc(100% - var(--done, 70%)) 0);
+  transition: clip-path 900ms var(--ease-ui);
+}
+
+.intake[data-stage="0"] .read { --done: 12%; }
+.intake[data-stage="1"] .read { --done: 30%; }
+.intake[data-stage="2"] .read { --done: 52%; }
+.intake[data-stage="3"] .read { --done: 70%; }
+.intake[data-stage="4"] .read { --done: 100%; }
+
+.marksNote {
+  position: absolute;
+  left: 3.5cqw;
+  top: 78.5cqh;
+  width: 20cqw;
+  font: 400 max(0.69rem, calc(var(--u) * 0.85)) / 1.4 var(--mono);
+  font-stretch: 75%;
+}
+
+.sheet {
+  position: absolute;
+  left: 29cqw;
+  top: 7cqh;
+  width: 29cqw;
+  height: 75cqh;
+  overflow: hidden;
+  background: #fff;
+  border: 1.5px solid var(--charcoal);
+}
+
+.mail {
+  position: absolute;
+  inset: auto 0 0;
+  height: 20%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.3em;
+  padding: 0 7%;
+  background: var(--charcoal);
+  color: var(--paper);
+  font-size: calc(var(--u) * 1.5);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.clip {
+  font: 400 max(0.69rem, calc(var(--u) * 0.95)) / 1.2 var(--mono);
+  font-stretch: 75%;
+}
+
+/* The attachment slides up out of the message. */
+.page {
+  position: absolute;
+  inset: 0 0 20%;
+  padding: 8% 7%;
+  display: flex;
+  flex-direction: column;
+  transition: transform 700ms var(--ease-ui);
+  overflow: hidden;
+}
+
+.intake[data-stage="0"] .page {
+  transform: translateY(101%);
+}
+
+.heading {
+  font-size: calc(var(--u) * 3.1);
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 0.9;
+}
+
+.page dl {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding-top: 6%;
+}
+
+.page dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+  border-bottom: 1px solid rgb(16 17 19 / 0.25);
+  padding-bottom: 0.3em;
+  font-size: max(0.75rem, calc(var(--u) * 1.2));
+  line-height: 1.3;
+}
+
+/* A highlighter pass, one field at a time. */
+.page mark {
+  color: inherit;
+  font-weight: 600;
+  padding: 0.05em 0.25em;
+  background: linear-gradient(var(--lime), var(--lime)) left / 0% 100% no-repeat;
+}
+
+.intake:is([data-stage="2"], [data-stage="3"], [data-stage="4"]) mark {
+  background-size: 100% 100%;
+  transition: background-size 320ms var(--ease-ui) calc(var(--i) * 260ms);
+}
+
+.data {
+  position: absolute;
+  left: 61.5cqw;
+  right: 3.5cqw;
+  top: 7cqh;
+  height: 75cqh;
+  display: flex;
+  flex-direction: column;
+}
+
+.status {
+  font-size: calc(var(--u) * 2.5);
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 0.95;
+  min-height: 1.9em;
+}
+
+.data ul {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+
+.data li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  min-height: 2.2em;
+  border-bottom: 1px solid var(--charcoal);
+  font: 400 max(0.72rem, calc(var(--u) * 1.15)) / 1.3 var(--mono);
+  font-stretch: 75%;
+}
+
+.data li b {
+  font-weight: 600;
+}
+
+.data li b,
+.flag {
+  transition: opacity 300ms var(--ease-ui) calc(var(--i) * 260ms + 180ms);
+}
+
+.intake:is([data-stage="0"], [data-stage="1"]) .data li b {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+.flag {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font-weight: 600;
+  text-align: right;
+  min-height: 2.1em;
+}
+
+.flag span {
+  background: var(--charcoal);
+  color: var(--lime);
+  padding: 0.35em 0.7em;
+}
+
+.flag:hover span {
+  background: var(--lime);
+  color: var(--charcoal);
+}
+
+.approve {
+  align-self: flex-end;
+  margin-top: 1em;
+  padding: 0.75em 1.2em;
+  min-height: 2.75rem;
+  background: var(--lime);
+  font-weight: 700;
+  font-size: max(0.9rem, calc(var(--u) * 1.15));
+  transition: background-color var(--micro), color var(--micro);
+}
+
+.approve:disabled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgb(16 17 19 / 0.35);
+  color: #5b5c57;
+  cursor: default;
+}
+
+.approve:not(:disabled):hover {
+  background: var(--charcoal);
+  color: var(--lime);
+}
+
+.rail {
+  position: absolute;
+  left: 3.5cqw;
+  right: 3.5cqw;
+  bottom: 3cqh;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.rail button {
+  position: relative;
+  min-height: 2.75rem;
+  padding-top: 0.5rem;
+  text-align: left;
+  font-size: max(0.72rem, calc(var(--u) * 1.15));
+  line-height: 1.2;
+  border-top: 2px solid rgb(16 17 19 / 0.25);
+}
+
+.rail button::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 2px;
+  background: var(--charcoal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 500ms var(--ease-ui);
+}
+
+.rail button[data-done]::before {
+  transform: none;
+}
+
+.rail button[aria-pressed="true"] {
+  font-weight: 800;
+}
+
+@container (max-width: 740px) {
+  .marks {
+    left: 5cqw;
+    top: 2.5cqh;
+    width: 90cqw;
+    height: 12cqh;
+  }
+
+  .marks path {
+    stroke-width: 1;
+  }
+
+  .marksNote {
+    left: 5cqw;
+    top: 15cqh;
+    width: auto;
+  }
+
+  .sheet {
+    left: 5cqw;
+    right: 5cqw;
+    width: auto;
+    top: 19.5cqh;
+    height: 30cqh;
+  }
+
+  .heading {
+    display: none;
+  }
+
+  .page {
+    padding: 0 5%;
+  }
+
+  .page dl {
+    padding-top: 1%;
+  }
+
+  .mail {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+  }
+
+  .data {
+    left: 5cqw;
+    right: 5cqw;
+    top: 51cqh;
+    height: 37cqh;
+  }
+
+  .status {
+    font-size: 1.35rem;
+    min-height: 1.1em;
+  }
+
+  .data li {
+    min-height: 1.7em;
+  }
+
+  .approve {
+    margin-top: 0.4em;
+    align-self: stretch;
+  }
+
+  .rail {
+    left: 5cqw;
+    right: 5cqw;
+    bottom: 1cqh;
+  }
+
+  .rail button {
+    font-stretch: 75%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intake *,
+  .intake *::before {
+    transition: none !important;
+  }
+}

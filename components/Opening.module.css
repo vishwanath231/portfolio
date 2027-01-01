@@ -1,0 +1,134 @@
+/* Drawn behind the page, above the grid, on the same charcoal. It takes no pointer events and
+   hides nothing, so the introduction can be read and links used throughout. */
+.opening {
+  --step: 0;
+  --bar: 50%;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  contain: strict;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 200ms, visibility 0s 200ms;
+}
+
+.opening[data-opening] {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+}
+
+.opening > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--paper);
+  transform-origin: 0 0;
+  opacity: 0;
+}
+
+/* Close to the size each stroke ends up, so its edges stay clean on the way. */
+.opening > .v {
+  width: 3vw;
+  height: 12vw;
+}
+
+.opening > .a {
+  width: 6.4vw;
+  height: 20vw;
+}
+
+/* The letters are in place now. */
+.opening[data-opening="land"] {
+  opacity: 0;
+}
+
+/* Archivo's V narrows towards the foot and its A widens, by this much. Too fine
+   to see while they are lines. */
+.opening[data-opening="launch"] .v {
+  clip-path: polygon(0 0, 100% 0, 79% 100%, 0 100%);
+}
+
+.opening > .a {
+  background: var(--lime);
+}
+
+.opening[data-opening="launch"] .a {
+  clip-path: polygon(0 0, 94% 0, 100% 100%, 0 100%);
+}
+
+/* The progress line, a third of the width for each thing loaded. */
+.opening > .bar {
+  width: 100%;
+  height: 2px;
+  top: var(--bar);
+  background: var(--lime);
+  opacity: 1;
+  transform: scaleX(calc(min(var(--step), 3) / 3));
+  transition: transform 460ms var(--ease-ui);
+}
+
+.opening[data-opening="launch"] .bar {
+  transition: none;
+}
+
+/* Four columns of a board, behind a mask one line high. The rows are 33, 67 and
+   100, with a blank before and after. */
+.count {
+  --em: min(50svh, 22vw);
+  position: absolute;
+  right: var(--pad);
+  bottom: clamp(1.5rem, 4vh, 3rem);
+  display: flex;
+  height: calc(var(--em) * 0.76);
+  margin-bottom: calc(var(--em) * -0.036);
+  overflow: clip;
+}
+
+.count > b {
+  width: calc(var(--em) * 0.427);
+  height: 300%;
+  margin-top: calc(var(--em) * 0.76);
+  background: var(--lime);
+  mask: var(--board) calc(var(--column) * 100% / 3) 0 / 400% 100% no-repeat;
+  transform: translateY(calc(var(--step) * -100% / 3));
+  transition: transform 440ms calc(var(--column) * 30ms) var(--ease-ui);
+  /* Digits of Archivo 800 at 62% width as outlines, since the font is what is loading. */
+  --board: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1708 2280'%3E%3Cdefs%3E%3Cpath id='a' d='M212 736q-58 0-94-22-37-22-57-67-20-45-27-111-8-67-8-156 0-89 8-155 8-67 29-111 21-45 58-67 37-23 94-23 58 0 95 23 36 22 56 67 20 44 28 111 7 66 7 155 0 89-8 156-8 66-29 111-21 45-58 67-37 22-94 22zM213 624q22 0 34-16 11-17 15-55 4-38 4-102v-142q0-65-4-102-4-38-15-54-12-17-34-17-21 0-32 17-12 16-16 54-4 37-4 102v142q0 64 4 102 4 38 16 55 11 16 32 16z'/%3E%3Cpath id='b' d='M209 736q-65 0-106-24-41-24-61-67-19-44-19-104v-19h133v16q0 39 12 62 12 23 42 23 31 0 43-24 13-25 13-80 0-31-7-50-6-20-19-29-13-10-32-10h-50v-109h47q18 0 28-11 11-11 15-34 5-23 5-59 0-27-4-45-4-18-13-27-9-9-25-9-17 0-27 10-10 9-15 27-5 17-5 42v13h-127v-18q0-55 21-97 21-42 61-65 41-24 101-24 56 0 94 23 39 22 58 63 20 40 20 96 0 44-12 76-11 31-28 51-16 19-33 30v5q37 18 61 57 25 39 25 104 0 62-22 109-21 46-65 72-43 26-109 26z'/%3E%3Cpath id='p' d='M121 374l143-344h41l-142 344zM123 204q-22 0-36-10-13-9-20-29-6-20-6-51 0-30 6-50 7-20 20-30 14-10 36-10 21 0 34 10 14 10 20 30 7 20 7 50 0 31-7 51-6 20-20 29-13 10-34 10zM123 170q12 0 15-13 3-12 3-31v-24q0-13-1-23-1-10-5-15-4-6-12-6-13 0-16 12-3 12-3 32v24q0 19 3 31 3 13 16 13zM305 380q-21 0-35-9-13-10-20-30-6-19-6-50 0-31 6-51 7-19 20-29 14-10 35-10 21 0 35 10 13 10 20 29 6 20 6 51 0 31-6 50-7 20-20 30-14 9-35 9zM305 346q12 0 15-12 3-12 3-31v-25q0-12-1-22-1-10-5-16-3-5-12-5-12 0-15 12-3 12-3 31v25q0 19 3 31 3 12 15 12z'/%3E%3C/defs%3E%3Cuse href='%23b' x='427'/%3E%3Cuse href='%23b' x='854'/%3E%3Cuse href='%23p' x='1281'/%3E%3Cpath transform='translate(427 760)' d='M217 736q-48 0-85-15-36-16-60-54-23-38-35-104-11-66-11-165 0-109 12-181 12-73 36-115 24-42 60-60 37-18 85-18 54 0 91 24 38 23 57 73 19 50 19 130h-124q0-42-5-67-4-25-14-36-10-12-28-12-23 0-36 21-12 20-16 67-4 46-4 122 9-21 24-34 16-14 36-20 20-7 40-7 46 0 78 23 32 23 48 70 17 46 17 116 0 86-23 140-22 53-63 78-41 24-99 24zM216 624q23 0 35-13 12-13 16-40 4-27 4-67 0-37-4-61-4-24-16-36-11-13-34-13-22 0-34 13-12 12-17 37-5 24-5 60 0 40 4 67 5 27 17 40 12 13 34 13z'/%3E%3Cpath transform='translate(854 760)' d='M91 724q0-85 13-164 13-80 36-153 23-73 51-137 29-64 59-119h-221v-115h370v77q-26 46-51 98-25 51-47 106-21 54-38 112-16 58-25 118-9 60-9 122v55z'/%3E%3Cuse href='%23p' x='1281' y='760'/%3E%3Cpath transform='translate(0 1520)' d='M50 724v-112h97v-388h-98v-95q29-3 62-16 33-13 65-33 32-21 57-44h50v576h96v112z'/%3E%3Cuse href='%23a' x='427' y='1520'/%3E%3Cuse href='%23a' x='854' y='1520'/%3E%3Cuse href='%23p' x='1281' y='1520'/%3E%3C/svg%3E");
+}
+
+/* Out of the way before the initials land. */
+.opening[data-opening="launch"] b {
+  transition: transform 180ms calc(var(--column) * 12ms) cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.count > :nth-child(1) { --column: 0; }
+.count > :nth-child(2) { --column: 1; }
+.count > :nth-child(3) { --column: 2; }
+.count > :nth-child(4) { --column: 3; }
+
+@media (max-width: 1199px) {
+  .count {
+    --em: min(42svh, 19vw);
+  }
+}
+
+/* Portrait screens: it runs up the page, where the name is about to. */
+@media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
+  .count {
+    --em: min(37vw, 17svh);
+    right: auto;
+    left: calc(var(--rail) + var(--pad) + var(--em) * 0.724);
+    bottom: calc(var(--footbar) + 1rem);
+    margin: 0;
+    transform: rotate(-90deg);
+    transform-origin: 0 100%;
+  }
+
+  .opening > .v {
+    width: 6vw;
+    height: 25vw;
+  }
+}

@@ -1,0 +1,263 @@
+:root {
+  /* Palette */
+  --charcoal: #101113;
+  --paper: #f3f1e9;
+  --lime: #d1ff57;
+
+  --bg: var(--charcoal);
+  --fg: var(--paper);
+  --muted: #a3a49e;
+  --hairline: color-mix(in srgb, var(--fg) 17%, transparent);
+  --signal: var(--lime);
+
+  /* Type */
+  --mono: var(--font-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --text-note: clamp(0.75rem, 0.68rem + 0.13vw, 0.875rem);
+  --text-body: clamp(1.0625rem, 0.98rem + 0.3vw, 1.25rem);
+  --text-lead: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  --text-statement: clamp(1.9rem, 1rem + 3.6vw, 4.5rem);
+  --text-title: clamp(3.75rem, 9vw, 10rem);
+
+  /* Layout */
+  --header: 3.5rem;
+  --footbar: 2rem;
+  --rail: 4rem;
+  --pad: clamp(1rem, 2.4vw, 2.5rem);
+  --gap: clamp(0.75rem, 1.6vw, 1.75rem);
+  --columns: 12;
+  --chapter: clamp(7rem, 18vh, 13rem);
+
+  /* Motion, mirrored in lib/motion.ts */
+  --micro: 200ms;
+  --reveal: 600ms;
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+:root[data-theme="paper"] {
+  --bg: var(--paper);
+  --fg: var(--charcoal);
+  --muted: #5b5c57;
+  --signal: var(--charcoal);
+}
+
+:root[data-theme="lime"] {
+  --bg: var(--lime);
+  --fg: var(--charcoal);
+  --muted: #3c491a;
+  --hairline: color-mix(in srgb, var(--fg) 28%, transparent);
+  --signal: var(--hairline);
+}
+
+@media (max-width: 1199px) {
+  :root {
+    --columns: 8;
+    --rail: 3.25rem;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --columns: 4;
+    --rail: 0rem;
+    --chapter: 6rem;
+  }
+}
+
+/* Stand-ins as wide as the real faces at the hero's settings, so its lines
+   break in the same places before and after the fonts arrive. */
+@font-face {
+  font-family: "Tagline Fallback";
+  src: local("Arial");
+  size-adjust: 91.4%;
+}
+
+@font-face {
+  font-family: "Intro Fallback";
+  src: local("Times New Roman");
+  size-adjust: 101%;
+}
+
+/* Sections below the first screen, until lib/settle.ts opens them. */
+:root:not([data-settled]) [data-late]:not([data-ready]) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 200svh;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  scroll-padding-top: var(--header);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-grotesk), "Arial Narrow", Arial, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Film grain, one small static tile. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: url("/media/grain.png");
+  pointer-events: none;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--charcoal);
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+main:focus {
+  outline: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--gap);
+  padding-left: calc(var(--rail) + var(--pad));
+  padding-right: var(--pad);
+}
+
+.prose {
+  font-family: var(--font-text), Georgia, serif;
+  max-width: 34em;
+}
+
+.prose p + p {
+  margin-top: 1em;
+}
+
+/* Technical annotation */
+.note {
+  font-family: var(--mono);
+  font-size: var(--text-note);
+  font-stretch: 75%;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.title {
+  font-size: var(--text-title);
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.015em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: fixed;
+  z-index: 60;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: var(--lime);
+  color: var(--charcoal);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* The element that carries a project from one page to the next. */
+.flight {
+  position: fixed;
+  z-index: 15;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+
+.flight > * {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.flight *,
+.flight *::before,
+.flight *::after {
+  animation: none !important;
+  transition: none !important;
+}

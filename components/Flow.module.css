@@ -1,0 +1,70 @@
+.flow {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+}
+
+.flow li {
+  position: relative;
+  grid-row: calc(var(--i) + 1);
+  grid-column: calc(var(--i) + 1);
+  min-height: 9rem;
+  padding: 1rem 1.1rem 1.75rem 0;
+}
+
+.flow li:not(:first-child) {
+  padding-left: 1.1rem;
+}
+
+.flow i {
+  position: absolute;
+  background: var(--lime);
+}
+
+.flow i[data-tread] {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  transform-origin: left;
+}
+
+.flow i[data-drop] {
+  right: -3px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  transform-origin: top;
+}
+
+.flow h3 {
+  font-size: clamp(1.5rem, 2.2vw, 2.5rem);
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.flow p {
+  margin-top: 0.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.38;
+}
+
+@media (max-width: 1023px) {
+  .flow {
+    display: block;
+  }
+
+  .flow li,
+  .flow li:not(:first-child) {
+    min-height: 0;
+    margin-left: calc(var(--i) * 4%);
+    padding: 1rem 0 2rem 1.1rem;
+  }
+
+  .flow i[data-drop] {
+    left: 4%;
+    right: auto;
+  }
+}

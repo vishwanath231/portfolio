@@ -1,0 +1,106 @@
+.field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* color and outline-color are read by the canvas, they paint nothing here. */
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--hairline);
+  outline-color: var(--signal);
+}
+
+/* The lines themselves, until the canvas has drawn its first frame. */
+.probe {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas[data-live] + .probe {
+  visibility: hidden;
+}
+
+.probe > i {
+  position: relative;
+  width: 1px;
+  /* Returns a line that was away in the opening. */
+  transform-origin: top;
+  transition: scale 380ms var(--ease-out);
+}
+
+.probe > i::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -0.5px;
+  width: 1px;
+  background: var(--hairline);
+}
+
+.probe > .rail {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--rail) - 2px);
+}
+
+/* The first line on screen carries the signal colour, as it does on the canvas. */
+.probe > .rail::before {
+  left: -1px;
+  width: 2px;
+  background: var(--signal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .probe > i::before {
+    transform-origin: top;
+    animation: draw 180ms calc((var(--from-centre, 6.5) - 1.5) * 36ms) var(--ease-out) backwards;
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* The opening has borrowed the four middle lines. Phones only have four, so
+   there it leaves them where they are and takes copies. */
+@media (min-width: 1200px) {
+  :global([data-opening="weave"]) ~ * .probe > i:nth-child(n + 6):nth-child(-n + 9) {
+    scale: 1 0;
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  :global([data-opening="weave"]) ~ * .probe > i:nth-child(n + 4):nth-child(-n + 7) {
+    scale: 1 0;
+    transition: none;
+  }
+}
+
+@media (max-width: 1199px) {
+  .probe > i:nth-child(n + 10) {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .probe > i:nth-child(n + 6),
+  .probe > .rail {
+    display: none;
+  }
+
+  .probe > i:nth-child(2)::before {
+    left: -1px;
+    width: 2px;
+    background: var(--signal);
+  }
+}
+
+/* Lines run down the middle of the gutters, never along the edge of text. */
+.probe > i:not(.rail) {
+  margin-left: calc(var(--gap) / -2);
+}
