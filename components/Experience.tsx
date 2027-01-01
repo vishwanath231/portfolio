@@ -63,7 +63,7 @@ export function Experience() {
           ))}
         </ul>
         <a href={site.resume} download className={styles.resume}>
-          Download résumé (PDF)
+          Download resume (PDF)
         </a>
       </div>
     </section>

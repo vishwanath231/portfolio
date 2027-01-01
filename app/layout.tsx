@@ -12,12 +12,13 @@ import { fullName, site } from "@/content/portfolio";
 import { settleEarly } from "@/lib/settle";
 import "./globals.css";
 
-const grotesk = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-grotesk" });
+const grotesk = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-grotesk", preload: false });
 const text = Newsreader({ subsets: ["latin"], variable: "--font-text" });
 const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mono", preload: false });
 
-/* Archivo's capitals at the one weight the name uses: 6KB instead of 90, so the
-   name and the opening do not wait for the rest of the family. */
+/* Archivo's capitals at the one weight the name uses. Preloading these 6KB in
+   place of the 90KB family lets the stylesheets through sooner, and neither the
+   name nor the opening waits for the rest. */
 const name = localFont({
   src: "./fonts/archivo-caps.woff2",
   weight: "800",
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <script type="module" dangerouslySetInnerHTML={{ __html: settleEarly }} />
         <a className="skip" href="#main">Skip to content</a>
-        <Opening>
+        <Opening face={`800 1em ${name.style.fontFamily}`}>
           <SignalField />
         </Opening>
         <Header />

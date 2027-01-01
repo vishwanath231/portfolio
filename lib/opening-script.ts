@@ -10,7 +10,7 @@ type Stroke = [x: number, y: number, lean: number, width: number, height: number
  * It only ever holds back the hero's entrance. Nothing covers the page, and
  * every way out, including an error, goes through `leave`.
  */
-export function playOpening(event: string, limit: number) {
+export function playOpening(event: string, limit: number, face: string) {
   const layer = document.querySelector<HTMLElement>("[data-opening-layer]")!;
   const field = layer.nextElementSibling!;
   try {
@@ -63,7 +63,6 @@ export function playOpening(event: string, limit: number) {
 
   // Progress: the three things the hero needs. The stylesheets are the first, and
   // have loaded by now because this script waits for them.
-  const face = `800 1em ${getComputedStyle(document.documentElement).getPropertyValue("--font-name")}`;
   let step = 1;
   let shown = 0;
   const show = () => {

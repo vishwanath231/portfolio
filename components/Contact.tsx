@@ -65,7 +65,7 @@ export function Contact() {
           </button>
         </Magnetic>
         <ul>
-          <li><a href={site.resume} download>Résumé (PDF)</a></li>
+          <li><a href={site.resume} download>Resume (PDF)</a></li>
           {site.socials.map((social) => (
             <li key={social.href}>
               <a href={social.href} target="_blank" rel="noreferrer">{social.label}</a>
