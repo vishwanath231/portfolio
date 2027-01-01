@@ -84,14 +84,9 @@ function develop(root: HTMLElement) {
   const start = async () => {
     await idle();
     photo.loading = "eager";
-    try {
-      await photo.decode();
-    } catch {
-      return; // The photograph stays as a plain image.
-    }
-    await idle();
-    if (stopped) return;
-    const made = await createPortrait(canvas, photo);
+    // If this fails, the photograph stays as a plain image.
+    const made = await photo.decode().then(idle).then(() => (stopped ? null : createPortrait(canvas, photo))).catch(() => null);
+    delete root.dataset.waiting;
     if (stopped || !made) return;
     picture = made;
     resize();
@@ -101,11 +96,23 @@ function develop(root: HTMLElement) {
 
   const watcher = new IntersectionObserver((entries) => {
     visible = entries[entries.length - 1].isIntersecting;
+    if (visible) begin();
     wake();
   });
+  // It stands right below the first screen, so building it with the page would
+  // hold up loading. The visitor's first move is early enough.
+  const signs = ["scroll", "pointermove", "touchstart", "keydown"];
+  let begun = false;
+  function begin() {
+    if (begun) return;
+    begun = true;
+    signs.forEach((sign) => window.removeEventListener(sign, begin));
+    approach.observe(frame);
+  }
+  signs.forEach((sign) => window.addEventListener(sign, begin, { passive: true }));
+  root.dataset.waiting = "";
   watcher.observe(frame);
-  // Fetch the photograph and build the picture shortly before it is needed, in
-  // the gaps between other work: it stands right below the first screen.
+  // Fetch the photograph and build the picture shortly before it is needed, in the gaps between other work.
   const approach = new IntersectionObserver(
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -114,7 +121,6 @@ function develop(root: HTMLElement) {
     },
     { rootMargin: "100% 0px" },
   );
-  approach.observe(frame);
   const sizes = new ResizeObserver(resize);
 
   const triggers = [
@@ -177,7 +183,9 @@ function develop(root: HTMLElement) {
     section.removeEventListener("pointercancel", leave);
     document.removeEventListener("visibilitychange", wake);
     canvas.removeEventListener("webglcontextlost", lost);
+    signs.forEach((sign) => window.removeEventListener(sign, begin));
     delete root.dataset.live;
+    delete root.dataset.waiting;
     type.style.transform = "";
     picture = null;
   };

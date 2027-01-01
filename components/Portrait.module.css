@@ -64,6 +64,11 @@
   visibility: hidden;
 }
 
+/* Until the canvas is ready, closer to the print it will start as. */
+.track[data-waiting] img {
+  filter: grayscale(1) contrast(1.15) brightness(0.85);
+}
+
 /* The image keeps its place and its description; the canvas draws it instead. */
 .track[data-live] img {
   opacity: 0;

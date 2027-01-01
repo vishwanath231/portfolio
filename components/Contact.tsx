@@ -80,6 +80,7 @@ export function Contact() {
           </div>
         )}
         <ul>
+          <li><a href={`tel:${site.phone.replaceAll(" ", "")}`}>{site.phone}</a></li>
           <li><a href={site.resume} download>Resume (PDF)</a></li>
           {site.socials.map((social) => (
             <li key={social.href}>

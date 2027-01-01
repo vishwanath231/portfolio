@@ -33,13 +33,22 @@ export function settle(done: () => void) {
   if (isSettled()) return () => {};
   let cancelled = false;
 
-  /** Opens the next section, or finishes. Returns whether there may be more. */
-  const open = () => {
+  let opened: HTMLElement | null = null;
+  /**
+   * Opens the next section, or sets up the scenes of the one just opened, or
+   * finishes. Two short steps for each, so neither holds up the visitor for long:
+   * the browser lays the section out in between. Returns whether there is more.
+   */
+  const step = () => {
+    if (opened) {
+      opened.dispatchEvent(new Event(READY));
+      opened = null;
+      return true;
+    }
     // Read fresh each time: the visitor may already be on another page.
-    const section = document.querySelector<HTMLElement>("[data-late]:not([data-ready])");
-    if (section) {
-      section.dataset.ready = "";
-      section.dispatchEvent(new Event(READY));
+    opened = document.querySelector<HTMLElement>("[data-late]:not([data-ready])");
+    if (opened) {
+      opened.dataset.ready = "";
       return true;
     }
     cancel();
@@ -48,12 +57,12 @@ export function settle(done: () => void) {
     return false;
   };
   const next = () => {
-    if (!cancelled && open()) whenIdle(next);
+    if (!cancelled && step()) whenIdle(next);
   };
   // A link into the page cannot wait: its target needs its real position now.
   const jump = (event: MouseEvent) => {
     if (!(event.target as Element).closest('a[href*="#"]')) return;
-    while (open());
+    while (step());
   };
   const start = () => whenIdle(next);
   if (document.readyState === "complete") start();

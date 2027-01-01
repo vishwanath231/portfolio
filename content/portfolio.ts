@@ -68,6 +68,7 @@ export const site = {
   ],
   closing: ["Let’s build", "something", "intelligent."],
   email: "vishwanatharuchunan@gmail.com",
+  phone: "+91 6385213119",
   resume: "/Vishwanath-A-Resume.pdf",
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/vishwanath231" },

@@ -18,7 +18,9 @@
 }
 
 .name {
+  flex: none;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .nav ul {

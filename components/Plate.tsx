@@ -74,8 +74,8 @@ function aperture(root: HTMLElement) {
 
   // Browsers count clip text as visible wherever it is, so cut it only when close.
   const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
       near = true;
       observer.disconnect();
       render();

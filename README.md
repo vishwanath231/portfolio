@@ -23,7 +23,7 @@ All the words and facts are in `content/portfolio.ts`, taken from the résumé.
 
 | To change | Edit |
 | --- | --- |
-| Name, role, employer, location, introduction, biography, links | `site` |
+| Name, role, employer, location, introduction, biography, email, phone number, links | `site` |
 | Menu and order of the sections | `sections`. To move a section, move it in `app/page.tsx` too |
 | Projects, results and workflow steps | `projects` |
 | Engineering decisions in the case studies | `decisions` in each project: the challenge, the decision and its trade-off |

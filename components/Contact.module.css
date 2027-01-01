@@ -139,3 +139,10 @@
     width: 100%;
   }
 }
+
+/* Copying needs JavaScript. The address above is a link either way. */
+@media (scripting: none) {
+  .copy {
+    display: none;
+  }
+}

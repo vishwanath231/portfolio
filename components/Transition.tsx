@@ -29,6 +29,22 @@ const TransitionContext = createContext<Open>(() => false);
 
 const place = (rect: DOMRect) => ({ left: rect.left, top: rect.top, width: rect.width, height: rect.height });
 
+/** Running animations are not part of the markup, so what they show right now is written into the copy. */
+function stillCopy(source: HTMLElement) {
+  const copy = source.cloneNode(true) as HTMLElement;
+  const from = Array.from(source.querySelectorAll<HTMLElement>("*"));
+  const to = copy.querySelectorAll<HTMLElement>("*");
+  source.getAnimations({ subtree: true }).forEach(({ effect }) => {
+    const { target, pseudoElement } = effect as KeyframeEffect;
+    const part = pseudoElement ? undefined : to[from.indexOf(target as HTMLElement)];
+    if (!part) return;
+    const { transform, opacity } = getComputedStyle(target!);
+    part.style.transform = transform;
+    part.style.opacity = opacity;
+  });
+  return copy;
+}
+
 /**
  * Carries a project demo across a route change. A still copy goes into a fixed
  * overlay, the route changes underneath, and the overlay lands on
@@ -68,7 +84,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       overlay.setAttribute("aria-hidden", "true");
       overlay.inert = true;
       // A still copy at its original size. It is scaled, never reflowed.
-      const clone = picture.cloneNode(true) as HTMLElement;
+      const clone = stillCopy(picture);
       const from = media.getBoundingClientRect();
       const size = { w: picture.offsetWidth, h: picture.offsetHeight };
       overlay.append(clone);
