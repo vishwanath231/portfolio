@@ -152,14 +152,20 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string) {
   return shader;
 }
 
-/** Returns null when WebGL 2 is missing; the plain photograph stays in place then. */
-export function createPortrait(canvas: HTMLCanvasElement, photo: TexImageSource) {
+export type Picture = NonNullable<Awaited<ReturnType<typeof createPortrait>>>;
+
+/** Gives null when WebGL 2 is missing; the plain photograph stays in place then. */
+export async function createPortrait(canvas: HTMLCanvasElement, photo: TexImageSource) {
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) return null;
   const program = gl.createProgram()!;
   gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX));
   gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT));
   gl.linkProgram(program);
+  // Asking for the result while the driver still compiles would freeze the page.
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR))
+    await new Promise((resolve) => setTimeout(resolve, 20));
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     if (process.env.NODE_ENV !== "production") console.error(gl.getProgramInfoLog(program));
     return null;

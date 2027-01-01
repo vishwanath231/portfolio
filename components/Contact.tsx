@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { site } from "@/content/portfolio";
 import { disturb, signal, wakeSignal } from "@/lib/signal";
 import { ScrollTrigger, useScene } from "@/lib/motion";
@@ -33,23 +33,31 @@ function focusLines(root: HTMLElement) {
 
 export function Contact() {
   const ref = useRef<HTMLElement>(null);
-  const [copied, setCopied] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   useScene(ref, focusLines);
   const [user, domain] = site.email.split("@");
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(site.email);
-      setCopied(true);
+      setCopied("yes");
       disturb(9);
-      window.setTimeout(() => setCopied(false), 2400);
+      window.setTimeout(() => setCopied((state) => (state === "yes" ? null : state)), 2400);
     } catch {
-      // Clipboard access can be refused. The address is a mail link right above.
+      // Browsers can refuse. Then the address is put in a field, selected, to copy by hand.
+      setCopied("no");
     }
   };
 
+  useEffect(() => {
+    if (copied !== "no") return;
+    field.current!.focus();
+    field.current!.select();
+  }, [copied]);
+
   return (
-    <section ref={ref} id="contact" data-late className={`grid ${styles.contact}`} data-chapter="08" data-detail="Contact" data-theme="lime">
+    <section ref={ref} id="contact" tabIndex={-1} data-late className={`grid ${styles.contact}`} data-chapter="Contact" data-theme="lime">
       <Rise as="h2" className={styles.closing} lines={site.closing} />
       <p className={styles.email} style={{ "--n": lineUnits(site.email) } as CSSProperties}>
         <a href={`mailto:${site.email}`}>
@@ -61,9 +69,16 @@ export function Contact() {
       <div className={styles.actions}>
         <Magnetic>
           <button type="button" onClick={copy} className={styles.copy}>
-            <span aria-live="polite">{copied ? "Address copied" : "Copy email address"}</span>
+            {copied === "yes" ? "Address copied" : "Copy email address"}
           </button>
         </Magnetic>
+        <p className="sr-only" role="status">{copied === "yes" ? "Address copied" : ""}</p>
+        {copied === "no" && (
+          <div className={styles.manual}>
+            <p id="copy-by-hand" role="alert">Your browser didn’t allow copying. The address is selected here, ready to copy by hand.</p>
+            <input ref={field} aria-label="Email address" aria-describedby="copy-by-hand" value={site.email} readOnly onFocus={(e) => e.currentTarget.select()} />
+          </div>
+        )}
         <ul>
           <li><a href={site.resume} download>Resume (PDF)</a></li>
           {site.socials.map((social) => (

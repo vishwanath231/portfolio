@@ -21,9 +21,9 @@
   font-weight: 700;
 }
 
-.nav {
+.nav ul {
   display: flex;
-  gap: clamp(1.1rem, 2.4vw, 2.25rem);
+  gap: clamp(1rem, 2.2vw, 2.25rem);
 }
 
 .nav a {
@@ -36,13 +36,18 @@
 }
 
 /* Last beat of the entrance. Links work from the first frame. */
+.header :focus-visible {
+  outline-offset: 1px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .name,
-  .nav {
+  .nav,
+  .header > button {
     animation: show 400ms 480ms var(--ease-out) backwards;
   }
 
-  :global([data-opening="hold"]) ~ * :is(.name, .nav) {
+  :global([data-opening="hold"]) ~ * :is(.name, .nav, .header > button) {
     animation-play-state: paused;
   }
 }
@@ -53,9 +58,18 @@
   }
 }
 
-@media (max-width: 600px) {
-  .optional {
-    display: none;
+/* Phones get components/Menu.tsx. Without JavaScript the links stay, in a row that scrolls. */
+@media (max-width: 767px) {
+  @media (scripting: enabled) {
+    .nav {
+      display: none;
+    }
+  }
+
+  .nav {
+    overflow-x: auto;
+    margin-left: 1rem;
+    white-space: nowrap;
   }
 }
 

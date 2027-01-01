@@ -7,6 +7,7 @@
   padding: clamp(1rem, 3cqw, 2.25rem);
   background: #1b1c20;
   color: var(--paper);
+  --focus: var(--paper);
   overflow: hidden;
 }
 

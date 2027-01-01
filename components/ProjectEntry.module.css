@@ -1,6 +1,6 @@
 .entry {
-  padding-bottom: calc(var(--chapter) * 1.25);
-  row-gap: clamp(2rem, 6vh, 4rem);
+  padding-bottom: var(--chapter);
+  row-gap: clamp(1.75rem, 5vh, 3.25rem);
 }
 
 /* Full-bleed by default: from the rail to the right edge. */
@@ -10,7 +10,7 @@
   margin-right: calc(var(--pad) * -1);
 }
 
-.disclaimer {
+.demoNote {
   padding: 0.6rem var(--pad) 0;
 }
 
@@ -72,7 +72,7 @@
   margin-left: 0;
 }
 
-.depth .disclaimer {
+.depth .demoNote {
   padding-left: 0;
 }
 
@@ -209,7 +209,7 @@
     margin-left: calc(var(--pad) * -1);
   }
 
-  .depth .disclaimer {
+  .depth .demoNote {
     padding-left: var(--pad);
   }
 

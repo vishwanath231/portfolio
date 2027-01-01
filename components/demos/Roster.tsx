@@ -38,7 +38,12 @@ export function Roster() {
   };
 
   return (
-    <div ref={ref} className={styles.roster} data-solved={solved || undefined}>
+    <div
+      ref={ref}
+      className={styles.roster}
+      data-solved={solved || undefined}
+      onFocus={(event) => event.target.matches(":focus-visible") && setTouched(true)}
+    >
       <div className={styles.top}>
         <p className={styles.count} aria-live={touched ? "polite" : "off"}>
           <b>{bad.size}</b> double bookings

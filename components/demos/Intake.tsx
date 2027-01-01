@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useOnScreen, useReducedMotion } from "@/lib/motion";
 import styles from "./Intake.module.css";
 
 const STAGES = ["Outlook", "Attachment", "Claude AI", "Validation", "NetSuite"];
-const HOLD = [1500, 1700, 2600, 3200, 3600];
+const HOLD = [1500, 1700, 2600, 4400, 3600];
+const VALIDATION = 3;
 
-/** The scan reads "1O" with a letter O. That is the field a person has to fix. */
+/** The scan reads "1O" with a letter O. That is the character a person has to fix. */
 const FIELDS = [
   { label: "PO number", key: "poNumber", value: "SAMPLE-01" },
   { label: "Buyer", key: "buyer", value: "Example Co." },
@@ -20,15 +21,27 @@ const FIELDS = [
 const COLS = 20;
 const MARKS = Array.from({ length: 800 }, (_, i) => `M${(i % COLS) * 10 + 1} ${Math.floor(i / COLS) * 10 + 5}h7`).join("");
 
+/** The quantity, one character at a time, with the second one marked. */
+function Characters({ text, state }: { text: string; state: "wrong" | "right" }) {
+  return (
+    <span className={styles.characters} data-state={state} aria-hidden="true">
+      <i>{text[0]}</i>
+      <i key={text} data-marked>{text[1]}</i>
+    </span>
+  );
+}
+
 /** One purchase order, from inbox to sales order. Plays by itself until someone takes over. */
 export function Intake() {
   const ref = useRef<HTMLDivElement>(null);
+  const approve = useRef<HTMLButtonElement>(null);
   const onScreen = useOnScreen(ref);
   const reduced = useReducedMotion();
-  const [stage, setStage] = useState(3);
+  const [stage, setStage] = useState(VALIDATION);
   const [fixed, setFixed] = useState(false);
   const [manual, setManual] = useState(false);
   const started = useRef(false);
+  const handOver = useRef(false);
 
   useEffect(() => {
     if (!onScreen || reduced || manual) return;
@@ -47,22 +60,46 @@ export function Intake() {
         if (stage === STAGES.length - 1) setFixed(false);
       }, HOLD[stage]),
     ];
-    if (stage === 3) timers.push(window.setTimeout(() => setFixed(true), 1900));
+    if (stage === VALIDATION) timers.push(window.setTimeout(() => setFixed(true), 2500));
     return () => timers.forEach(window.clearTimeout);
   }, [stage, onScreen, reduced, manual]);
+
+  // The button that fixes the value goes away, so focus moves on to the next step.
+  useEffect(() => {
+    if (!fixed || !handOver.current) return;
+    handOver.current = false;
+    approve.current!.focus({ preventScroll: true });
+  }, [fixed]);
 
   const go = (next: number) => {
     setManual(true);
     setStage(next);
-    setFixed(next === 4);
+    setFixed(next > VALIDATION);
   };
   const correct = () => {
+    handOver.current = true;
     setManual(true);
     setFixed(true);
   };
 
+  const wrong = stage === VALIDATION && !fixed;
+  const right = stage === VALIDATION && fixed;
+  const messages: [title: string, detail: string] =
+    stage < 2 ? ["Waiting for a document", ""]
+    : stage === 2 ? ["Claude is reading the document", ""]
+    : wrong ? ["Quantity needs a person", "“1O” is not a number: the second character is the letter O."]
+    : right ? ["Corrected to 10", "The letter O is now a zero. All five values are valid."]
+    : ["Sales order sent to NetSuite", ""];
+
   return (
-    <div ref={ref} className={styles.intake} data-stage={stage} data-cursor={stage === 3 && !fixed ? "Fix the quantity" : undefined}>
+    <div
+      ref={ref}
+      className={styles.intake}
+      data-stage={stage}
+      data-cursor={wrong ? "Fix the letter O" : undefined}
+      // Arriving by keyboard takes over, or the demo would remove a button that has focus.
+      onFocus={(event) => event.target.matches(":focus-visible") && setManual(true)}
+    >
       <svg className={styles.marks} viewBox="0 0 200 400" preserveAspectRatio="none" aria-hidden="true">
         <path d={MARKS} />
         <path d={MARKS} className={styles.read} />
@@ -78,7 +115,7 @@ export function Intake() {
           <p className={styles.heading}>Purchase order</p>
           <dl>
             {FIELDS.map((field, i) => (
-              <div key={field.key} style={{ "--i": i } as React.CSSProperties}>
+              <div key={field.key} style={{ "--i": i } as CSSProperties}>
                 <dt>{field.label}</dt>
                 <dd>
                   <mark>{field.value}</mark>
@@ -90,28 +127,33 @@ export function Intake() {
       </div>
 
       <div className={styles.data}>
-        <p className={styles.status} aria-live={manual ? "polite" : "off"}>
-          {stage < 2 && "Waiting for a document"}
-          {stage === 2 && "Claude is reading the document"}
-          {stage === 3 && (fixed ? "Corrected. Ready to approve" : "One value needs a person")}
-          {stage === 4 && "Sales order sent to NetSuite"}
-        </p>
+        <div className={styles.status} aria-live={manual ? "polite" : "off"}>
+          <p>{messages[0]}</p>
+          <p className={styles.detail}>{messages[1]}</p>
+        </div>
         <ul>
           {FIELDS.map((field, i) => (
-            <li key={field.key} style={{ "--i": i } as React.CSSProperties}>
+            <li key={field.key} data-check={field.fixed && (wrong ? "wrong" : right ? "right" : undefined)} style={{ "--i": i } as CSSProperties}>
               <span>{field.key}</span>
-              {field.fixed && stage === 3 && !fixed ? (
-                <button type="button" onClick={correct} className={styles.flag} aria-label={`Quantity was read as ${field.value}. Change to ${field.fixed}`}>
-                  {field.value}
-                  <span>{`Change to ${field.fixed}`}</span>
+              {field.fixed && wrong ? (
+                <button type="button" onClick={correct} className={styles.flag} aria-label="Quantity was read as 1 and the letter O. Change the letter O to a zero">
+                  <span className={styles.fix}>Change O to 0</span>
+                  <Characters text={field.value} state="wrong" />
                 </button>
+              ) : field.fixed && right ? (
+                <b className={styles.fixed}>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 11l5 5L17 4" pathLength={1} /></svg>
+                  <Characters text={field.fixed} state="right" />
+                  <span className="sr-only">{field.fixed}, corrected</span>
+                </b>
               ) : (
-                <b>{field.fixed && (fixed || stage === 4) ? field.fixed : field.value}</b>
+                <b>{field.fixed && stage > VALIDATION ? field.fixed : field.value}</b>
               )}
             </li>
           ))}
         </ul>
-        <button type="button" className={styles.approve} onClick={() => go(4)} disabled={stage !== 3 || !fixed}>
+        {/* aria-disabled, not disabled: pressing it must not drop keyboard focus. */}
+        <button ref={approve} type="button" className={styles.approve} onClick={() => right && go(4)} aria-disabled={!right}>
           Approve order
         </button>
       </div>

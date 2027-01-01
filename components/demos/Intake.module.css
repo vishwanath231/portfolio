@@ -5,6 +5,7 @@
   container-type: size;
   background: var(--paper);
   color: var(--charcoal);
+  --focus: var(--charcoal);
   overflow: hidden;
   font-size: 1rem;
 }
@@ -148,7 +149,15 @@
   font-stretch: 62%;
   font-weight: 800;
   line-height: 0.95;
-  min-height: 1.9em;
+  min-height: 2.6em;
+}
+
+/* What is wrong, in words, under what has to happen. */
+.detail {
+  margin-top: 0.5em;
+  text-wrap: balance;
+  font: 400 max(0.72rem, calc(var(--u) * 1)) / 1.35 var(--mono);
+  font-stretch: 75%;
 }
 
 .data ul {
@@ -173,8 +182,7 @@
   font-weight: 600;
 }
 
-.data li b,
-.flag {
+.data li b {
   transition: opacity 300ms var(--ease-ui) calc(var(--i) * 260ms + 180ms);
 }
 
@@ -192,15 +200,135 @@
   min-height: 2.1em;
 }
 
-.flag span {
+.fix {
   background: var(--charcoal);
   color: var(--lime);
   padding: 0.35em 0.7em;
 }
 
-.flag:hover span {
+.flag:hover .fix {
   background: var(--lime);
   color: var(--charcoal);
+}
+
+/* Character by character. The zero has a slash and the letter does not, and
+   each is named below, so the two never depend on shape or colour alone. */
+.characters {
+  display: inline-flex;
+  gap: 2px;
+  font: 600 1.35em/1 var(--mono);
+  font-stretch: 100%;
+  font-variant-numeric: slashed-zero;
+}
+
+.characters i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.45em;
+  font-style: normal;
+}
+
+.characters [data-marked] {
+  outline: 2px solid var(--charcoal);
+  outline-offset: -2px;
+}
+
+.characters[data-state="wrong"] [data-marked] {
+  background: var(--charcoal);
+  color: var(--paper);
+}
+
+.characters[data-state="right"] [data-marked] {
+  background: var(--lime);
+}
+
+.fixed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.fixed svg {
+  width: 1.5em;
+  height: 1.5em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-dasharray: 1;
+}
+
+.data li {
+  position: relative;
+}
+
+/* The row confirms with the same line the demo draws everywhere else. */
+.data li[data-check]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 3px;
+  background: var(--charcoal);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .data li[data-check="wrong"] [data-marked] {
+    animation: nudge 420ms 200ms var(--ease-ui);
+  }
+
+  .data li[data-check="right"] [data-marked] {
+    animation: turn 420ms var(--ease-ui) backwards;
+  }
+
+  .fixed path {
+    animation: tick 360ms 260ms var(--ease-ui) backwards;
+  }
+
+  .data li[data-check]::after {
+    animation: sweep 480ms var(--ease-ui) backwards;
+  }
+
+  .approve[aria-disabled="false"] {
+    animation: ready 500ms 420ms var(--ease-ui) backwards;
+  }
+}
+
+@keyframes nudge {
+  25% {
+    transform: translateX(-3px);
+  }
+
+  60% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes turn {
+  from {
+    transform: perspective(12em) rotateX(-100deg);
+    background: var(--charcoal);
+  }
+}
+
+@keyframes tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ready {
+  from {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgb(16 17 19 / 0.35);
+  }
 }
 
 .approve {
@@ -214,14 +342,14 @@
   transition: background-color var(--micro), color var(--micro);
 }
 
-.approve:disabled {
+.approve[aria-disabled="true"] {
   background: transparent;
   box-shadow: inset 0 0 0 1px rgb(16 17 19 / 0.35);
   color: #5b5c57;
   cursor: default;
 }
 
-.approve:not(:disabled):hover {
+.approve[aria-disabled="false"]:hover {
   background: var(--charcoal);
   color: var(--lime);
 }
@@ -286,8 +414,8 @@
     left: 5cqw;
     right: 5cqw;
     width: auto;
-    top: 19.5cqh;
-    height: 30cqh;
+    top: 18.5cqh;
+    height: 26cqh;
   }
 
   .heading {
@@ -306,19 +434,24 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.85rem;
+    font-size: min(0.85rem, 3.6cqw);
+    white-space: nowrap;
   }
 
   .data {
     left: 5cqw;
     right: 5cqw;
-    top: 51cqh;
-    height: 37cqh;
+    top: 46cqh;
+    height: 42cqh;
   }
 
   .status {
     font-size: 1.35rem;
-    min-height: 1.1em;
+    min-height: 2.9rem;
+  }
+
+  .detail {
+    margin-top: 0.25em;
   }
 
   .data li {

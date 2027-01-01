@@ -3,17 +3,20 @@
   padding-bottom: var(--chapter);
 }
 
-/* On wide screens the words travel past while the portrait holds still. */
+/* On wide screens the words hold still beside the portrait while it develops, so
+   all of it is one viewport. Taller than the screen, it scrolls to its end. */
 .copy {
-  position: relative;
+  position: sticky;
+  top: var(--header);
+  align-self: start;
   grid-column: 1 / span 5;
   grid-row: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 18svh;
-  padding-top: 52svh;
-  padding-bottom: 16svh;
+  justify-content: flex-end;
+  gap: 1.25rem;
+  min-height: calc(100svh - var(--header));
+  padding-block: 2rem clamp(1.5rem, 5svh, 3.5rem);
   padding-right: var(--gap);
   pointer-events: none;
 }
@@ -27,19 +30,35 @@
   font-weight: 500;
   line-height: 1.02;
   letter-spacing: -0.025em;
+  margin-bottom: clamp(0rem, 2svh, 1.5rem);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.25rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.facts dd {
+  color: var(--fg);
 }
 
 @media (max-width: 1199px) {
   .copy {
+    position: relative;
+    top: auto;
     grid-column: 1 / -1;
     grid-row: 2;
     display: grid;
-    gap: 1.75rem;
-    padding: 3rem 0 0;
+    gap: 1.5rem;
+    min-height: 0;
+    padding: 2.5rem 0 0;
   }
 
   .statement {
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
     font-size: var(--text-statement);
   }
 }
@@ -48,14 +67,18 @@
   .copy {
     grid-template-columns: 1fr 1fr;
   }
+
+  .statement,
+  .facts {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (min-width: 1200px) {
   @media (prefers-reduced-motion: reduce), (scripting: none) {
     .copy {
-      justify-content: end;
-      gap: 1.5rem;
-      padding-block: var(--chapter) 3rem;
+      position: relative;
+      top: auto;
     }
   }
 }

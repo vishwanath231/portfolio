@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { certifications, formatPeriod, history, site } from "@/content/portfolio";
+import { formatMonth, formatPeriod, history } from "@/content/portfolio";
 import { Rise } from "./Rise";
 import { Scale } from "./Scale";
 import styles from "./Experience.module.css";
@@ -8,7 +8,8 @@ const toMonths = ([year, month]: [number, number]) => year * 12 + month - 1;
 
 /**
  * Work and study drawn to scale: a bar's position and length are its dates.
- * The current role has no end, so its bar runs off the page.
+ * The current role has no end, so its bar runs off the page. The ends of the
+ * scale are marked, and so are the two ends of the current role.
  */
 export function Experience() {
   const start = toMonths(history[0].start);
@@ -21,10 +22,14 @@ export function Experience() {
   );
 
   return (
-    <section id="experience" data-late className={`grid ${styles.experience}`} data-chapter="07" data-detail="Experience" data-theme="paper">
+    <section id="experience" tabIndex={-1} data-late className={`grid ${styles.experience}`} data-chapter="Experience" data-theme="paper">
       <Rise as="h2" className={styles.heading} lines={["Experience,", "drawn to scale"]} />
 
       <Scale className={styles.chart}>
+        <div className={`note ${styles.ends}`} aria-hidden="true">
+          <p><b>Start</b> {formatMonth(history[0].start)}</p>
+          <p><b>Present</b></p>
+        </div>
         <div className={`note ${styles.years}`} aria-hidden="true">
           {years.map((year) => (
             <span key={year} style={{ left: share(toMonths([year, 1]) - start) }}>{year}</span>
@@ -43,7 +48,15 @@ export function Experience() {
                 } as CSSProperties
               }
             >
-              <i data-bar aria-hidden="true" />
+              <div className={styles.bar} aria-hidden="true">
+                <i data-bar />
+                {!period.end && (
+                  <p className="note">
+                    <span>{formatMonth(period.start)}</span>
+                    <span>Present</span>
+                  </p>
+                )}
+              </div>
               <div className={styles.entry}>
                 <h3>{period.kind === "work" ? period.place : period.title}</h3>
                 <p>{period.kind === "work" ? period.title : period.place}, {period.city}</p>
@@ -54,18 +67,6 @@ export function Experience() {
           ))}
         </ol>
       </Scale>
-
-      <div className={styles.certified}>
-        <h3 className="note">Professional certifications</h3>
-        <ul>
-          {certifications.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
-        <a href={site.resume} download className={styles.resume}>
-          Download resume (PDF)
-        </a>
-      </div>
     </section>
   );
 }

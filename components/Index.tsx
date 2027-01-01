@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { disturb } from "@/lib/signal";
 import styles from "./Index.module.css";
 
@@ -9,11 +9,13 @@ type Chapter = { name: string; detail: string };
 
 /**
  * The editorial index. Watches every [data-chapter] on the page and reports the
- * one crossing the middle of the viewport: its label and its palette.
+ * one crossing the middle of the viewport: its label and its palette. Also holds
+ * the way back to the top, which appears after the first screen.
  */
 export function Index() {
   const pathname = usePathname();
   const marker = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLAnchorElement>(null);
   const [chapter, setChapter] = useState<Chapter>({ name: "", detail: "" });
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export function Index() {
       const range = document.documentElement.scrollHeight - window.innerHeight;
       const progress = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
       marker.current?.style.setProperty("--progress", progress.toFixed(4));
+      top.current?.toggleAttribute("data-shown", window.scrollY > window.innerHeight);
     };
     const request = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -58,14 +61,27 @@ export function Index() {
     };
   }, [pathname]);
 
+  // A jump, not a glide: gliding would run every scene on the page backwards.
+  const rewind = (event: MouseEvent) => {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.getElementById("main")!.focus({ preventScroll: true });
+    disturb(9);
+  };
+
   return (
-    <div className={styles.index} aria-hidden="true">
-      <div ref={marker} className={styles.marker}>
-        <p key={chapter.name + chapter.detail} className={styles.label}>
-          <b>{chapter.name}</b>
-          <span>{chapter.detail}</span>
-        </p>
+    <>
+      <div className={styles.index} aria-hidden="true">
+        <div ref={marker} className={styles.marker}>
+          <p key={chapter.name + chapter.detail} className={styles.label}>
+            <b>{chapter.name}</b>
+            <span>{chapter.detail}</span>
+          </p>
+        </div>
       </div>
-    </div>
+      <a ref={top} href="#top" className={styles.top} onClick={rewind} aria-label="Back to top">
+        Top
+      </a>
+    </>
   );
 }

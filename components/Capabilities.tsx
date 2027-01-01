@@ -62,7 +62,7 @@ export function Capabilities() {
   const matches = tech ? projects.filter((p) => uses(p, tech)) : [];
 
   return (
-    <section id="capabilities" data-late className={`grid ${styles.capabilities}`} data-chapter="06" data-detail="Capabilities">
+    <section id="capabilities" tabIndex={-1} data-late className={`grid ${styles.capabilities}`} data-chapter="Capabilities">
       <h2 className={styles.heading}>What I build with, and where I used it</h2>
 
       <div ref={ref} className={styles.system} data-focused={focus ? "" : undefined}>

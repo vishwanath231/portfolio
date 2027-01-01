@@ -16,6 +16,12 @@
   content-visibility: auto;
 }
 
+/* Keyboard focus inside a frame that is still opening: show all of it at once.
+   This has to beat the clip-path GSAP writes on the element. */
+.frame:has(:focus-visible) {
+  clip-path: none !important;
+}
+
 .depth .stage {
   perspective: 1400px;
 }
@@ -41,7 +47,7 @@
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .plate.aperture {
-    height: 220svh;
+    height: 140svh;
   }
 
   .aperture .stage {

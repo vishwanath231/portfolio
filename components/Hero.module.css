@@ -124,15 +124,37 @@
   animation: lift 900ms 200ms var(--ease-out) backwards;
 }
 
-.hint {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.75rem;
+  font-size: 1rem;
   font-weight: 700;
-  padding: 0.5rem 0;
-  animation: appear 420ms 520ms var(--ease-out) backwards;
+  line-height: 1.2;
+  animation: appear 420ms 440ms var(--ease-out) backwards;
+}
+
+.primary {
+  display: inline-block;
+  padding: 0.85rem 1.3rem;
+  background: var(--lime);
+  color: var(--charcoal);
+  text-decoration: none;
+  transition: background-color var(--micro);
+}
+
+.primary:hover {
+  background: var(--paper);
+}
+
+.secondary {
+  padding: 0.85rem 0;
 }
 
 /* The opening (lib/opening.ts). The notes and the introduction are not part of
    it: they are there to read while the rest loads. */
-:global([data-opening="hold"]) ~ * :is(.first > span, .tagline span, .hint) {
+:global([data-opening="hold"]) ~ * :is(.first > span, .tagline span, .actions) {
   animation-play-state: paused;
 }
 

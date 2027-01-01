@@ -47,6 +47,7 @@
 /* Sized from its width in letters, so the address always runs the full measure. */
 .email a {
   display: inline-block;
+  padding-block: 0.06em;
   font-size: min(calc(100cqw / (var(--n) * 0.43)), 30svh);
   text-decoration-thickness: 0.035em;
   text-underline-offset: 0.12em;
@@ -77,6 +78,27 @@
 
 .copy:hover {
   color: var(--paper);
+}
+
+/* Shown only when the browser refuses to copy. */
+.manual {
+  flex: 1 1 20rem;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.manual input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border: 2px solid var(--charcoal);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--charcoal);
+  font: 600 1rem/1.2 var(--mono);
+  font-stretch: 75%;
 }
 
 .actions ul {

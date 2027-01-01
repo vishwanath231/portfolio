@@ -26,7 +26,12 @@
 .copy ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  gap: 0 1.5rem;
+}
+
+.copy li a {
+  display: inline-block;
+  padding-block: 0.4rem;
 }
 
 @media (max-width: 767px) {

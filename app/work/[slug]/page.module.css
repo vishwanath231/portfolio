@@ -5,7 +5,7 @@
   overflow: hidden;
 }
 
-.disclaimer {
+.demoNote {
   padding: 0.6rem var(--pad) 0 calc(var(--rail) + var(--pad));
 }
 
@@ -100,6 +100,61 @@
   grid-column: 1 / -1;
 }
 
+.decisions {
+  padding-bottom: calc(var(--chapter) * 1.1);
+  row-gap: clamp(2rem, 6vh, 3.5rem);
+}
+
+.decisions h2 {
+  grid-column: 1 / -1;
+  font-size: var(--text-statement);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+/* For a reader who has seen enough to get in touch. */
+.reach {
+  padding-bottom: var(--chapter);
+  align-items: center;
+  row-gap: 1rem;
+}
+
+.reach h2 {
+  grid-column: 1 / span 6;
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.actions {
+  grid-column: 7 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.actions a {
+  padding: 0.85rem 0;
+}
+
+.actions .primary {
+  padding-inline: 1.3rem;
+  background: var(--lime);
+  color: var(--charcoal);
+  text-decoration: none;
+  transition: background-color var(--micro);
+}
+
+.actions .primary:hover {
+  background: var(--paper);
+}
+
 .results ul {
   grid-column: 1 / -1;
   display: grid;
@@ -165,8 +220,14 @@
   .stack h2,
   .stack ul,
   .system h2,
+  .reach h2,
+  .actions,
   .nextCopy > * {
     grid-column: 1 / -1;
+  }
+
+  .actions {
+    justify-content: flex-start;
   }
 
   .problem h2,

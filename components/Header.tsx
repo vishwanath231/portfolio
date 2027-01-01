@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { fullName } from "@/content/portfolio";
+import { fullName, sections } from "@/content/portfolio";
+import { JumpLink } from "./JumpLink";
+import { Menu } from "./Menu";
 import styles from "./Header.module.css";
 
 export function Header() {
@@ -8,15 +10,14 @@ export function Header() {
       <Link href="/" className={styles.name}>
         {fullName}
       </Link>
-      <nav aria-label="Main">
-        <ul className={styles.nav}>
-          <li><Link href="/#work">Work</Link></li>
-          <li><Link href="/#about">About</Link></li>
-          <li className={styles.optional}><Link href="/#capabilities">Capabilities</Link></li>
-          <li className={styles.optional}><Link href="/#experience">Experience</Link></li>
-          <li><Link href="/#contact">Contact</Link></li>
+      <nav aria-label="Main" className={styles.nav}>
+        <ul>
+          {sections.map(({ id, label }) => (
+            <li key={id}><JumpLink href={`/#${id}`}>{label}</JumpLink></li>
+          ))}
         </ul>
       </nav>
+      <Menu />
     </header>
   );
 }

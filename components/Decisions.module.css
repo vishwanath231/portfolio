@@ -1,0 +1,48 @@
+.decisions {
+  grid-column: 1 / -1;
+}
+
+.decisions li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 1rem var(--gap);
+  padding-block: clamp(1.25rem, 3.5vh, 2rem) clamp(1.75rem, 5vh, 3rem);
+  border-top: 2px solid var(--fg);
+}
+
+.decisions h3 {
+  font-size: clamp(1.6rem, 2.3vw, 2.6rem);
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.decisions dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem var(--gap);
+}
+
+.decisions dd {
+  margin-top: 0.25rem;
+  font-family: var(--font-text), Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.42;
+}
+
+/* The choice is the one to read first. */
+.decisions div:nth-child(2) dt {
+  color: var(--lime);
+}
+
+@media (max-width: 1199px) {
+  .decisions li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .decisions dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

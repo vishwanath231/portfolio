@@ -22,31 +22,47 @@ export function whenReady(element: Element, run: () => void) {
   return () => section.removeEventListener(READY, run);
 }
 
+const whenIdle = (fn: () => void) =>
+  "requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 300 }) : setTimeout(fn, 40);
+
+/** For work in several steps: `await idle()` between them lets input through. */
+export const idle = () => new Promise<void>((resolve) => void whenIdle(resolve));
+
 /** Opens the late sections after load, then calls `done`. Returns a canceller. */
 export function settle(done: () => void) {
   if (isSettled()) return () => {};
   let cancelled = false;
-  const whenIdle = (fn: () => void) =>
-    "requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 300 }) : setTimeout(fn, 40);
 
-  const next = () => {
-    if (cancelled) return;
+  /** Opens the next section, or finishes. Returns whether there may be more. */
+  const open = () => {
     // Read fresh each time: the visitor may already be on another page.
     const section = document.querySelector<HTMLElement>("[data-late]:not([data-ready])");
-    if (!section) {
-      document.documentElement.dataset.settled = "";
-      done();
-      return;
+    if (section) {
+      section.dataset.ready = "";
+      section.dispatchEvent(new Event(READY));
+      return true;
     }
-    section.dataset.ready = "";
-    section.dispatchEvent(new Event(READY));
-    whenIdle(next);
+    cancel();
+    document.documentElement.dataset.settled = "";
+    done();
+    return false;
+  };
+  const next = () => {
+    if (!cancelled && open()) whenIdle(next);
+  };
+  // A link into the page cannot wait: its target needs its real position now.
+  const jump = (event: MouseEvent) => {
+    if (!(event.target as Element).closest('a[href*="#"]')) return;
+    while (open());
   };
   const start = () => whenIdle(next);
   if (document.readyState === "complete") start();
   else window.addEventListener("load", start, { once: true });
-  return () => {
+  document.addEventListener("click", jump, true);
+  function cancel() {
     cancelled = true;
     window.removeEventListener("load", start);
-  };
+    document.removeEventListener("click", jump, true);
+  }
+  return cancel;
 }

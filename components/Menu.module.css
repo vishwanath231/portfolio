@@ -1,0 +1,195 @@
+.toggle {
+  display: none;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  padding: 0 0 0 1rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* Two grid lines, which cross to close. */
+.toggle i {
+  position: relative;
+  width: 1.5rem;
+  height: 0.6rem;
+}
+
+.toggle i::before,
+.toggle i::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: currentColor;
+}
+
+.toggle i::after {
+  inset: auto 0 0;
+}
+
+.toggle[data-close] i::before {
+  transform: translateY(0.24rem) rotate(38deg);
+}
+
+.toggle[data-close] i::after {
+  transform: translateY(-0.24rem) rotate(-38deg);
+}
+
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0 var(--pad) calc(1.25rem + env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--charcoal);
+  color: var(--paper);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  --hairline: color-mix(in srgb, var(--paper) 22%, transparent);
+  --focus: var(--paper);
+}
+
+.menu[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.menu::backdrop {
+  background: none;
+}
+
+.top {
+  display: flex;
+  justify-content: flex-end;
+  flex: none;
+  height: var(--header);
+}
+
+.sections li {
+  position: relative;
+  overflow: clip;
+  /* Six links, whatever the height: a phone on its side still shows them all. */
+  height: clamp(2.75rem, 11.5svh, 5rem);
+}
+
+.sections li::before,
+.sections li:last-child::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--hairline);
+}
+
+.sections li:last-child::after {
+  inset: auto 0 0;
+}
+
+.sections a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  font-size: clamp(1.9rem, 8.6svh, 3.75rem);
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.sections a:active {
+  color: var(--lime);
+}
+
+/* Outlines stay inside, because the rows clip. */
+.sections a:focus-visible {
+  outline-offset: -4px;
+}
+
+.extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.extra a {
+  display: inline-block;
+  padding: 0.7rem 0;
+}
+
+.extra li:first-child {
+  flex-basis: 100%;
+}
+
+@media (max-width: 767px) and (scripting: enabled) {
+  .toggle {
+    display: inline-flex;
+  }
+}
+
+:root:has(.menu[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu {
+    opacity: 0;
+    transition: opacity 180ms var(--ease-out), overlay 180ms allow-discrete, display 180ms allow-discrete;
+  }
+
+  .menu[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .menu[open] {
+      opacity: 0;
+    }
+  }
+
+  .menu[open] .sections li::before,
+  .menu[open] .sections li:last-child::after {
+    transform-origin: left;
+    animation: draw 380ms calc(var(--i) * 35ms) var(--ease-out) backwards;
+  }
+
+  .menu[open] .sections a > span {
+    animation: rise 420ms calc(60ms + var(--i) * 35ms) var(--ease-out) backwards;
+  }
+
+  .menu[open] .extra {
+    animation: show 300ms 300ms var(--ease-out) backwards;
+  }
+
+  .toggle i::before,
+  .toggle i::after {
+    transition: transform var(--micro) var(--ease-ui);
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}

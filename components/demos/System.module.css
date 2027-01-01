@@ -4,6 +4,7 @@
   container-type: size;
   background: #17181b;
   color: var(--paper);
+  --focus: var(--paper);
   overflow: hidden;
 }
 
@@ -65,6 +66,16 @@
   font-stretch: 75%;
 }
 
+/* Lights up when a message arrives. Only its opacity changes, so nothing is redrawn. */
+.service::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--lime);
+  opacity: 0;
+}
+
 .service b {
   font-family: var(--font-grotesk), Arial, sans-serif;
   font-size: clamp(2rem, 9cqmin, 5.5rem);
@@ -121,7 +132,6 @@
   height: 12px;
   background: var(--lime);
   opacity: 0;
-  will-change: transform;
 }
 
 .dot[data-kind="retry"] {

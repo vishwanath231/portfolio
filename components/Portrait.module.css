@@ -3,7 +3,7 @@
   position: relative;
   grid-column: 1 / -1;
   grid-row: 1;
-  min-height: 250svh;
+  min-height: 160svh;
 }
 
 .stage {
@@ -92,7 +92,7 @@
 
 @media (max-width: 1199px) {
   .track {
-    min-height: 230svh;
+    min-height: 145svh;
   }
 
   .stage {

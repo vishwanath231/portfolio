@@ -35,7 +35,7 @@ header p { margin-top: 5pt } .muted { color: #4b4c48 } ul { margin: 3pt 0 0; pad
 article { margin-bottom: 8pt; break-inside: avoid } .row { display: flex; justify-content: space-between; gap: 12pt }
 dl { margin: 0 } dl div { display: flex; gap: 8pt } dt { width: 128pt; flex: none; font-weight: bold } dd { margin: 0 }
 </style>
-<header><h1>${name}</h1><p>${site.role}</p>
+<header><h1>${name}</h1><p>${site.role}, ${site.location.city}, ${site.location.country}</p>
 <p>${[link(`mailto:${site.email}`, site.email), ...site.socials.map((s) => link(s.href, s.href.replace(/^https:\/\/(www\.)?/, "")))].join(" &nbsp; ")}</p></header>
 <h2>Summary</h2><p>${esc(site.intro)}</p>
 <h2>Experience</h2>${work
@@ -51,7 +51,7 @@ dl { margin: 0 } dl div { display: flex; gap: 8pt } dt { width: 128pt; flex: non
 <h2>Education</h2>${study
   .map((s) => `<article><div class="row"><h3>${s.title}</h3><span>${formatPeriod(s)}</span></div><p>${s.place}, ${s.city}</p></article>`)
   .join("")}
-<h2>Certifications</h2><ul>${certifications.map((c) => `<li>${c}</li>`).join("")}</ul></html>`;
+<h2>Certifications</h2><ul>${certifications.map((c) => `<li>${c.url ? link(c.url, c.name) : esc(c.name)}</li>`).join("")}</ul></html>`;
 
 const browser = [
   process.env.CHROME_PATH,

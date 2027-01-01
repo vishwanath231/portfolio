@@ -9,6 +9,8 @@
   --muted: #a3a49e;
   --hairline: color-mix(in srgb, var(--fg) 17%, transparent);
   --signal: var(--lime);
+  /* Outline of the focused element. Set it wherever the background changes. */
+  --focus: var(--fg);
 
   /* Type */
   --mono: var(--font-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -25,7 +27,7 @@
   --pad: clamp(1rem, 2.4vw, 2.5rem);
   --gap: clamp(0.75rem, 1.6vw, 1.75rem);
   --columns: 12;
-  --chapter: clamp(7rem, 18vh, 13rem);
+  --chapter: clamp(5.5rem, 13vh, 10rem);
 
   /* Motion, mirrored in lib/motion.ts */
   --micro: 200ms;
@@ -60,7 +62,11 @@
   :root {
     --columns: 4;
     --rail: 0rem;
-    --chapter: 6rem;
+    --chapter: 4.5rem;
+  }
+
+  html {
+    scroll-padding-bottom: calc(var(--footbar) + 1rem);
   }
 }
 
@@ -93,7 +99,7 @@
 html {
   background: var(--bg);
   color: var(--fg);
-  scroll-padding-top: var(--header);
+  scroll-padding-block: var(--header) 1rem;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -168,18 +174,25 @@ button {
   color: var(--charcoal);
 }
 
+/* Room for the outline when the browser scrolls to what has focus. */
+a,
+button {
+  scroll-margin-block: 0.75rem;
+}
+
 :focus-visible {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--focus);
   outline-offset: 4px;
+}
+
+/* Takes focus when a link leads to it, so the keyboard carries on from there. */
+[tabindex="-1"]:focus {
+  outline: none;
 }
 
 main {
   position: relative;
   z-index: 1;
-}
-
-main:focus {
-  outline: none;
 }
 
 .grid {

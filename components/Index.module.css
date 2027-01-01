@@ -12,7 +12,7 @@
   --progress: 0;
   position: absolute;
   inset: 0;
-  transform: translateY(calc(var(--progress) * (100% - 19rem)));
+  transform: translateY(calc(var(--progress) * (100% - 23rem)));
 }
 
 .label {
@@ -30,6 +30,50 @@
 
 .label b {
   font-weight: 600;
+}
+
+.top {
+  position: fixed;
+  z-index: 21;
+  left: 0;
+  bottom: 0;
+  width: var(--rail);
+  min-height: 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font: 400 var(--text-note) / 1 var(--mono);
+  font-stretch: 75%;
+  text-decoration: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--micro), visibility var(--micro);
+}
+
+/* One grid line, and an arrowhead on it. */
+.top::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border: solid currentColor;
+  border-width: 2px 0 0 2px;
+  transform: translateY(0.2rem) rotate(45deg);
+  transition: transform var(--micro) var(--ease-ui);
+}
+
+.top[data-shown] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.top:hover::before {
+  transform: translateY(-0.05rem) rotate(45deg);
+}
+
+.top:focus-visible {
+  outline-offset: -5px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -73,5 +117,19 @@
     writing-mode: horizontal-tb;
     padding: 0 var(--pad);
     line-height: var(--footbar);
+  }
+
+  /* In the bar, with a taller area to touch than the bar has room for. */
+  .top {
+    left: auto;
+    right: 0;
+    bottom: env(safe-area-inset-bottom);
+    width: auto;
+    min-height: 2.75rem;
+    height: 2.75rem;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0 var(--pad) 0.65rem 1.5rem;
   }
 }

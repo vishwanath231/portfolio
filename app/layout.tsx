@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { Cursor } from "@/components/Cursor";
 import { Header } from "@/components/Header";
 import { Index } from "@/components/Index";
+import { JumpLink } from "@/components/JumpLink";
 import { Opening, OpeningScript } from "@/components/Opening";
 import { Settle } from "@/components/Settle";
 import { SignalField } from "@/components/SignalField";
@@ -14,7 +15,7 @@ import { shareImage } from "@/lib/share";
 import "./globals.css";
 
 const grotesk = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-grotesk", preload: false });
-const text = Newsreader({ subsets: ["latin"], variable: "--font-text" });
+const text = Newsreader({ subsets: ["latin"], weight: "400", variable: "--font-text" });
 const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mono", preload: false });
 
 /* Archivo's capitals at the one weight the name uses. Preloading these 6KB in
@@ -43,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${grotesk.variable} ${text.variable} ${mono.variable} ${name.variable}`} suppressHydrationWarning>
       <body>
         <script type="module" dangerouslySetInnerHTML={{ __html: settleEarly }} />
-        <a className="skip" href="#main">Skip to content</a>
+        <JumpLink className="skip" href="#main">Skip to content</JumpLink>
         <Opening />
         <SignalField />
         <Header />

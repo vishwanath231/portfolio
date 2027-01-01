@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Decisions } from "@/components/Decisions";
+import { DemoNote } from "@/components/DemoNote";
 import { Demo } from "@/components/demos";
 import { Flow } from "@/components/Flow";
 import { Metric } from "@/components/Metric";
 import { Plate } from "@/components/Plate";
 import { Rise } from "@/components/Rise";
 import { ProjectLink } from "@/components/Transition";
-import { fullName, plateNumber, projects } from "@/content/portfolio";
+import { fullName, plateNumber, projects, site } from "@/content/portfolio";
 import { shareImage } from "@/lib/share";
 import styles from "./page.module.css";
 
@@ -45,7 +48,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
         <div className={styles.hero} data-landing>
           <Demo name={project.demo} />
         </div>
-        <p className={`note ${styles.disclaimer}`}>{project.disclaimer}</p>
+        <DemoNote project={project} className={styles.demoNote} />
         <div className={`grid ${styles.opening}`}>
           <h1 className="title" data-arrive>{project.title}</h1>
           <div className={styles.summary} data-arrive>
@@ -76,11 +79,16 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
         <p className={`note ${styles.simplified}`}>Conceptual workflow, simplified from the real system.</p>
       </section>
 
+      <section data-late className={`grid ${styles.decisions}`} {...chapter("decisions")}>
+        <Rise as="h2" lines={["Decisions", "and trade-offs"]} />
+        <Decisions decisions={project.decisions} />
+      </section>
+
       <section data-late className={`grid ${styles.results}`} {...chapter("results")}>
         <h2 className="sr-only">Results</h2>
         <ul>
           {project.metrics.map((metric) => (
-            <li key={metric.label}><Metric metric={metric} large /></li>
+            <li key={metric.label}><Metric metric={metric} large detailed /></li>
           ))}
         </ul>
       </section>
@@ -94,6 +102,15 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
         </ul>
       </section>
 
+      <section data-late className={`grid ${styles.reach}`} {...chapter("contact")}>
+        <h2>Ask me about this project</h2>
+        <div className={styles.actions}>
+          <a href={`mailto:${site.email}?subject=${encodeURIComponent(project.title)}`} className={styles.primary}>Email me</a>
+          <a href={site.resume} download>Download resume (PDF)</a>
+          <Link href="/#work">All projects</Link>
+        </div>
+      </section>
+
       <aside data-late className={styles.next} aria-label="Next project" data-project data-chapter="Next" data-detail={next.short}>
         <div className={`grid ${styles.nextCopy}`}>
           <p className="note">Next project</p>
@@ -105,7 +122,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
           <Plate reveal="slit">
             <Demo name={next.demo} />
           </Plate>
-          <p className={`note ${styles.nextNote}`}>{next.disclaimer}</p>
+          <DemoNote project={next} className={styles.nextNote} />
         </div>
       </aside>
     </article>

@@ -25,11 +25,11 @@ function measure(root: HTMLElement) {
   );
 }
 
-/** A result from the résumé. The line under it is the number, drawn to scale. */
-export function Metric({ metric, large = false }: { metric: Data; large?: boolean }) {
+/** A result from the résumé. The line under it is the number, drawn to scale. `detailed` adds what it came from. */
+export function Metric({ metric, large = false, detailed = false }: { metric: Data; large?: boolean; detailed?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useScene(ref, measure);
-  const { value, kind, suffix = "", label } = metric;
+  const { value, kind, suffix = "", label, from } = metric;
   const unit = kind === "percent" ? "%" : suffix;
   const ticks = kind === "count" && value <= 60;
 
@@ -50,6 +50,7 @@ export function Metric({ metric, large = false }: { metric: Data; large?: boolea
           style={{ "--share": kind === "percent" ? `${value}%` : "100%", "--n": value } as CSSProperties}
         />
       </div>
+      {detailed && from && <p className={`note ${styles.from}`}>{from}</p>}
     </div>
   );
 }

@@ -1,0 +1,29 @@
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 2.5rem;
+}
+
+.tryIt {
+  color: var(--fg);
+}
+
+.tryIt b {
+  font-weight: 600;
+}
+
+/* The wording follows the pointer the visitor has. */
+.tryIt [data-touch] {
+  display: none;
+}
+
+@media (hover: none) {
+  .tryIt [data-touch] {
+    display: inline;
+  }
+
+  .tryIt [data-mouse] {
+    display: none;
+  }
+}

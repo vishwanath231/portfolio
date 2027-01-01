@@ -60,7 +60,7 @@
   .flow li:not(:first-child) {
     min-height: 0;
     margin-left: calc(var(--i) * 4%);
-    padding: 1rem 0 2rem 1.1rem;
+    padding: 1rem 0 2rem calc(4% + 0.8rem);
   }
 
   .flow i[data-drop] {

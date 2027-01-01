@@ -1,4 +1,5 @@
 import { plateNumber, type Project } from "@/content/portfolio";
+import { DemoNote } from "./DemoNote";
 import { Demo } from "./demos";
 import { Magnetic } from "./Magnetic";
 import { Metric } from "./Metric";
@@ -13,6 +14,8 @@ export function ProjectEntry({ project, index }: { project: Project; index: numb
 
   return (
     <article
+      id={project.slug}
+      tabIndex={-1}
       className={`grid ${styles.entry} ${styles[project.reveal] ?? ""}`}
       data-project
       data-late
@@ -23,7 +26,7 @@ export function ProjectEntry({ project, index }: { project: Project; index: numb
         <Plate reveal={project.reveal} number={number}>
           <Demo name={project.demo} />
         </Plate>
-        <p className={`note ${styles.disclaimer}`}>{project.disclaimer}</p>
+        <DemoNote project={project} className={styles.demoNote} />
       </div>
 
       <div className={styles.heading}>

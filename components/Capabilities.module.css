@@ -1,4 +1,5 @@
 .capabilities {
+  scroll-margin-top: 2.5rem;
   padding-bottom: calc(var(--chapter) * 1.4);
 }
 
@@ -189,6 +190,8 @@
 
   .groups button {
     min-height: 2.75rem;
+    /* Clear of the bar of projects, when focus moves upwards. */
+    scroll-margin-top: 11rem;
     font-size: 2.1rem;
   }
 

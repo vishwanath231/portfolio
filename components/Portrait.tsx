@@ -3,7 +3,8 @@
 import { useRef } from "react";
 import { site } from "@/content/portfolio";
 import { ScrollTrigger, useScene } from "@/lib/motion";
-import { createPortrait } from "@/lib/portrait";
+import { createPortrait, type Picture } from "@/lib/portrait";
+import { idle } from "@/lib/settle";
 import styles from "./Portrait.module.css";
 
 /** The files scripts/make-portrait.mjs saves. */
@@ -23,7 +24,7 @@ function develop(root: HTMLElement) {
   const readout = q("readout");
   const photo = frame.querySelector("img")!;
 
-  let picture: ReturnType<typeof createPortrait> = null;
+  let picture: Picture | null = null;
   let stopped = false;
   let visible = false;
   let request = 0;
@@ -81,33 +82,37 @@ function develop(root: HTMLElement) {
   };
 
   const start = async () => {
+    await idle();
     photo.loading = "eager";
     try {
       await photo.decode();
     } catch {
       return; // The photograph stays as a plain image.
     }
+    await idle();
     if (stopped) return;
-    picture = createPortrait(canvas, photo);
-    if (!picture) return;
+    const made = await createPortrait(canvas, photo);
+    if (stopped || !made) return;
+    picture = made;
     resize();
     sizes.observe(frame);
     root.dataset.live = "";
   };
 
-  const watcher = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const watcher = new IntersectionObserver((entries) => {
+    visible = entries[entries.length - 1].isIntersecting;
     wake();
   });
   watcher.observe(frame);
-  // Fetch the photograph and build the picture shortly before it is needed.
+  // Fetch the photograph and build the picture shortly before it is needed, in
+  // the gaps between other work: it stands right below the first screen.
   const approach = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
       approach.disconnect();
       void start();
     },
-    { rootMargin: "120% 0px" },
+    { rootMargin: "100% 0px" },
   );
   approach.observe(frame);
   const sizes = new ResizeObserver(resize);
@@ -195,7 +200,8 @@ export function Portrait() {
         <figure className={styles.figure}>
           <div className={styles.frame} data-frame-portrait>
             <picture>
-              <source type="image/avif" srcSet={files} sizes="(max-width: 767px) 100vw, 46rem" />
+              {/* Phones are told less than the full width: the canvas draws 1.5 pixels per point at most. */}
+              <source type="image/avif" srcSet={files} sizes="(max-width: 767px) 64vw, 46rem" />
               <img src={site.portrait.src} alt={site.portrait.alt} loading="lazy" decoding="async" />
             </picture>
             <canvas data-canvas aria-hidden="true" />

@@ -5,7 +5,7 @@ import { useOnScreen, useReducedMotion } from "@/lib/motion";
 import styles from "./System.module.css";
 
 type Point = [x: number, y: number];
-type Message = { to: number; path: Point[]; progress: number; speed: number; tries: number; kind: "event" | "retry" | "dead" };
+type Message = { to: number; tries: number; kind: "event" | "retry" | "dead"; again?: boolean };
 
 const SERVICES = 7;
 const POOL = 14;
@@ -45,19 +45,6 @@ function wires(layout: Layout, tall: boolean) {
   return out.join("");
 }
 
-function at(path: Point[], progress: number): Point {
-  const lengths = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1]));
-  let distance = progress * lengths.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < lengths.length; i++) {
-    if (distance <= lengths[i] || i === lengths.length - 1) {
-      const t = lengths[i] ? Math.min(1, distance / lengths[i]) : 1;
-      return [path[i][0] + (path[i + 1][0] - path[i][0]) * t, path[i][1] + (path[i + 1][1] - path[i][1]) * t];
-    }
-    distance -= lengths[i];
-  }
-  return path[path.length - 1];
-}
-
 /**
  * Seven services around an event bus. Take one offline: messages to it are
  * retried, then set aside, and delivered once it is back.
@@ -65,7 +52,6 @@ function at(path: Point[], progress: number): Point {
 export function System() {
   const ref = useRef<HTMLDivElement>(null);
   const dots = useRef<(HTMLElement | null)[]>([]);
-  const messages = useRef<Message[]>([]);
   const offline = useRef<boolean[]>(Array(SERVICES).fill(false));
   const waiting = useRef<number[]>([]);
   const tally = useRef({ delivered: 0, retried: 0 });
@@ -77,88 +63,80 @@ export function System() {
   useEffect(() => {
     const root = ref.current;
     if (!root || !onScreen || reduced) return;
-    let frame = 0;
-    let last = performance.now();
-    let nextEvent = 0;
+    const flights = new Map<HTMLElement, { message: Message; animation: Animation }>();
     let box = { w: root.clientWidth, h: root.clientHeight };
     const layout = () => (box.w < 700 ? TALL : WIDE);
-    const sizes = new ResizeObserver(() => {
-      box = { w: root.clientWidth, h: root.clientHeight };
-      messages.current = [];
-    });
-    sizes.observe(root);
+    const count = () => setCounts({ ...tally.current, dead: waiting.current.length });
 
-    const publish = (to?: number) => {
-      const from = Math.floor(Math.random() * SERVICES);
-      const target = to ?? (from + 1 + Math.floor(Math.random() * (SERVICES - 1))) % SERVICES;
-      if (messages.current.length >= POOL || (to === undefined && offline.current[from])) return;
-      const l = layout();
-      const start = to === undefined ? [l.port(from), l.bus(from)] : [l.dead, l.deadJoin];
-      messages.current.push({ to: target, path: [...start, l.bus(target), l.port(target)], progress: 0, speed: 0.62, tries: 0, kind: "event" });
+    /** One leg of the journey. The browser moves the dot by itself, off the main thread. */
+    const fly = (dot: HTMLElement, message: Message, path: Point[], seconds: number) => {
+      const steps = path.map(([x, y], i) => (i ? Math.hypot(x - path[i - 1][0], y - path[i - 1][1]) : 0));
+      const total = steps.reduce((a, b) => a + b, 0);
+      let done = 0;
+      const frames = path.map(([x, y], i) => ({
+        transform: `translate(${((x / 100) * box.w).toFixed(1)}px, ${((y / 100) * box.h).toFixed(1)}px)`,
+        opacity: 1,
+        offset: i === path.length - 1 ? 1 : (done += steps[i]) / total,
+      }));
+      dot.dataset.kind = message.kind;
+      const animation = dot.animate(frames, seconds * 1000);
+      animation.onfinish = () => arrive(dot, message);
+      flights.set(dot, { message, animation });
     };
 
-    const arrive = (m: Message): boolean => {
+    /** Sends one to `again` from the dead-letter box, or a new one. Returns whether it left. */
+    const publish = (again?: number) => {
+      const from = Math.floor(Math.random() * SERVICES);
+      const to = again ?? (from + 1 + Math.floor(Math.random() * (SERVICES - 1))) % SERVICES;
+      const dot = dots.current.find((d) => d && !flights.has(d));
+      if (!dot || (again === undefined && offline.current[from])) return false;
       const l = layout();
-      if (m.kind === "dead") {
-        waiting.current.push(m.to);
-        return false;
-      }
-      if (!offline.current[m.to]) {
-        tally.current.delivered++;
-        root.querySelector<HTMLElement>(`[data-service="${m.to}"]`)?.animate(
-          [{ backgroundColor: "#d1ff57", color: "#101113" }, {}],
-          { duration: 500, easing: "ease-out" },
-        );
-        return false;
-      }
-      if (m.tries < MAX_TRIES) {
-        m.tries++;
-        tally.current.retried++;
-        m.kind = "retry";
-        m.path = [l.port(m.to), l.bus(m.to), l.port(m.to)];
-        m.progress = 0;
-        m.speed = 0.95;
-        return true;
-      }
-      m.kind = "dead";
-      m.path = [l.port(m.to), l.bus(m.to), l.deadJoin, l.dead];
-      m.progress = 0;
-      m.speed = 0.6;
+      const start = again === undefined ? [l.port(from), l.bus(from)] : [l.dead, l.deadJoin];
+      fly(dot, { to, tries: 0, kind: "event", again: again !== undefined }, [...start, l.bus(to), l.port(to)], 1.6);
       return true;
     };
 
-    const tick = (time: number) => {
-      frame = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (time - last) / 1000);
-      last = time;
-      if (time > nextEvent) {
-        nextEvent = time + 420;
-        const ready = waiting.current.findIndex((to) => !offline.current[to]);
-        if (ready >= 0 && messages.current.length < POOL) publish(waiting.current.splice(ready, 1)[0]);
-        else publish();
-      }
-      messages.current = messages.current.filter((m) => {
-        m.progress += dt * m.speed;
-        return m.progress < 1 || arrive(m);
-      });
-      dots.current.forEach((dot, i) => {
-        if (!dot) return;
-        const m = messages.current[i];
-        dot.style.opacity = m ? "1" : "0";
-        if (!m) return;
-        const [x, y] = at(m.path, m.progress);
-        dot.style.transform = `translate(${((x / 100) * box.w).toFixed(1)}px, ${((y / 100) * box.h).toFixed(1)}px)`;
-        dot.dataset.kind = m.kind;
-      });
-      setCounts((c) => {
-        const next = { ...tally.current, dead: waiting.current.length };
-        return c.delivered === next.delivered && c.retried === next.retried && c.dead === next.dead ? c : next;
-      });
+    const arrive = (dot: HTMLElement, m: Message) => {
+      const l = layout();
+      flights.delete(dot);
+      if (m.kind === "dead") waiting.current.push(m.to);
+      else if (!offline.current[m.to]) {
+        tally.current.delivered++;
+        root.querySelector(`[data-service="${m.to}"]`)?.animate({ opacity: [0.65, 0] }, { duration: 500, easing: "ease-out", pseudoElement: "::before" });
+      } else if (m.tries < MAX_TRIES) {
+        tally.current.retried++;
+        fly(dot, { ...m, tries: m.tries + 1, kind: "retry" }, [l.port(m.to), l.bus(m.to), l.port(m.to)], 1.05);
+      } else fly(dot, { ...m, kind: "dead" }, [l.port(m.to), l.bus(m.to), l.deadJoin, l.dead], 1.65);
+      count();
     };
-    frame = requestAnimationFrame(tick);
+
+    /** Clears the air. A message that had failed before is kept, as the demo promises. */
+    const land = () => {
+      flights.forEach(({ message, animation }) => {
+        animation.cancel();
+        if (message.tries || message.again) waiting.current.push(message.to);
+      });
+      flights.clear();
+    };
+
+    const sizes = new ResizeObserver(() => {
+      if (box.w === root.clientWidth && box.h === root.clientHeight) return;
+      box = { w: root.clientWidth, h: root.clientHeight };
+      land();
+    });
+    sizes.observe(root);
+    const timer = window.setInterval(() => {
+      const ready = waiting.current.findIndex((to) => !offline.current[to]);
+      if (ready < 0) publish();
+      else if (publish(waiting.current[ready])) {
+        waiting.current.splice(ready, 1);
+        count();
+      }
+    }, 420);
     return () => {
-      cancelAnimationFrame(frame);
+      window.clearInterval(timer);
       sizes.disconnect();
+      land();
     };
   }, [onScreen, reduced]);
 

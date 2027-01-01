@@ -5,7 +5,17 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { whenReady } from "./settle";
 
-if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  // ScrollTrigger starts an empty animation frame loop for the sake of old
+  // versions of Firefox, and never stops it. That makes the browser prepare 60
+  // frames a second on a page at rest, so its first request is dropped. GSAP's
+  // own clock is started before, and keeps the real function.
+  gsap.ticker.wake();
+  const request = window.requestAnimationFrame;
+  window.requestAnimationFrame = () => 0;
+  gsap.registerPlugin(ScrollTrigger);
+  window.requestAnimationFrame = request;
+}
 
 /** Seconds. CSS equivalents live in app/globals.css. */
 export const duration = { micro: 0.15, reveal: 0.6, major: 0.7 } as const;
@@ -69,8 +79,9 @@ export function playOnce(root: HTMLElement, hide: () => void, play: () => gsap.c
   let animation: gsap.core.Animation | undefined;
   hide();
   const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
+    (entries) => {
+      // Any of them: a busy page gets "outside" and "inside" in one delivery.
+      if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
       animation = play();
     },
@@ -93,8 +104,8 @@ export function useOnScreen(ref: RefObject<Element | null>) {
     let inside = false;
     const update = () => setOnScreen(inside && !document.hidden);
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        inside = entry.isIntersecting;
+      (entries) => {
+        inside = entries[entries.length - 1].isIntersecting;
         update();
       },
       { threshold: 0.25 },

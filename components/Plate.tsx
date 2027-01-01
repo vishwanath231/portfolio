@@ -85,9 +85,10 @@ function aperture(root: HTMLElement) {
   observer.observe(root);
 
   const timeline = gsap.timeline({
-    scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: true, onRefresh: render },
+    // Opens on the way in, so the page is held still for less than half a screen.
+    scrollTrigger: { trigger: root, start: "top 55%", end: "bottom bottom", scrub: true, onRefresh: render },
   });
-  timeline.to(state, { t: 1, duration: 0.8, ease: "power1.in", onUpdate: render }).to({}, { duration: 0.2 });
+  timeline.to(state, { t: 1, duration: 0.8, ease: "power1.in", onUpdate: render }).to({}, { duration: 0.12 });
   return () => {
     observer.disconnect();
     frame.style.clipPath = "";

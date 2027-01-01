@@ -3,10 +3,12 @@
 import { useRef } from "react";
 import { fullName, site } from "@/content/portfolio";
 import { ease, gsap, useScene } from "@/lib/motion";
+import { JumpLink } from "./JumpLink";
 import { KineticName } from "./KineticName";
+import { Magnetic } from "./Magnetic";
 import styles from "./Hero.module.css";
 
-/** Hands over to the work: the name closes like a shutter while the first demo opens. */
+/** Hands over to the portrait: the name closes like a shutter while the strips open. */
 function leave(root: HTMLElement) {
   const q = gsap.utils.selector(root);
   // On portrait screens the name runs upwards, so it closes from its far end.
@@ -19,8 +21,7 @@ function leave(root: HTMLElement) {
     })
     .to(q("[data-name]"), { scale: 0.86, y: () => window.innerHeight * 0.16, clipPath: closed }, 0)
     .to(q("[data-initial]"), { y: () => -window.innerHeight * 0.12 }, 0)
-    .to(q("[data-statement]"), { y: () => -window.innerHeight * 0.05 }, 0)
-    .to(q("[data-hint]"), { opacity: 0, duration: 0.25 }, 0);
+    .to(q("[data-statement]"), { y: () => -window.innerHeight * 0.05 }, 0);
 }
 
 export function Hero() {
@@ -29,10 +30,14 @@ export function Hero() {
   const { first, last } = site.name;
 
   return (
-    <section ref={ref} className={`grid ${styles.hero}`} data-chapter="00" data-detail={site.role}>
+    <section ref={ref} className={`grid ${styles.hero}`} data-chapter={site.role}>
       <div className={styles.inner}>
         <div className={`note ${styles.notes}`}>
-          <p>{site.role}, GWC DATA.AI</p>
+          <p>
+            {site.role}, {site.employer}
+            <br />
+            {site.location.city}, {site.location.country}
+          </p>
           <p className={styles.focus}>{site.focus.join(" / ")}</p>
           <p className={styles.readout}>
             String deflection <span data-deflection>0.0</span> px
@@ -55,9 +60,12 @@ export function Hero() {
             ))}
           </p>
           <p className={`prose ${styles.intro}`}>{site.intro}</p>
-          <a href="#work" className={styles.hint} data-hint>
-            Scroll to the work
-          </a>
+          <div className={styles.actions}>
+            <Magnetic>
+              <JumpLink href="/#work" className={styles.primary}>Explore projects</JumpLink>
+            </Magnetic>
+            <a href={site.resume} download className={styles.secondary}>Download resume (PDF)</a>
+          </div>
         </div>
       </div>
     </section>
