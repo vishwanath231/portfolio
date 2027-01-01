@@ -1,11 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
 import { site } from "@/content/portfolio";
 import { ScrollTrigger, useScene } from "@/lib/motion";
 import { createPortrait } from "@/lib/portrait";
 import styles from "./Portrait.module.css";
+
+/** The files scripts/make-portrait.mjs saves. */
+const files = [480, 828, 1123].map((w) => `/media/portrait-${w}.avif ${w}w`).join(", ");
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -192,7 +194,10 @@ export function Portrait() {
         <p className={styles.backdrop} data-backdrop aria-hidden="true">Full-Stack</p>
         <figure className={styles.figure}>
           <div className={styles.frame} data-frame-portrait>
-            <Image src={site.portrait.src} alt={site.portrait.alt} fill sizes="(max-width: 767px) 100vw, 46rem" />
+            <picture>
+              <source type="image/avif" srcSet={files} sizes="(max-width: 767px) 100vw, 46rem" />
+              <img src={site.portrait.src} alt={site.portrait.alt} loading="lazy" decoding="async" />
+            </picture>
             <canvas data-canvas aria-hidden="true" />
           </div>
           <figcaption className={`note ${styles.caption}`}>

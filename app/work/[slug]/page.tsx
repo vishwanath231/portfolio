@@ -6,7 +6,8 @@ import { Metric } from "@/components/Metric";
 import { Plate } from "@/components/Plate";
 import { Rise } from "@/components/Rise";
 import { ProjectLink } from "@/components/Transition";
-import { plateNumber, projects } from "@/content/portfolio";
+import { fullName, plateNumber, projects } from "@/content/portfolio";
+import { shareImage } from "@/lib/share";
 import styles from "./page.module.css";
 
 export const dynamicParams = false;
@@ -20,7 +21,13 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
     title: project.title,
     description: project.summary,
     alternates: { canonical: `/work/${slug}` },
-    openGraph: { title: project.title, description: project.summary },
+    openGraph: {
+      type: "website",
+      siteName: fullName,
+      title: project.title,
+      description: project.summary,
+      images: shareImage(slug, `${project.title}, ${project.discipline}`),
+    },
   };
 }
 

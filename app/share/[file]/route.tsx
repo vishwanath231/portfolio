@@ -1,10 +1,22 @@
 import { ImageResponse } from "next/og";
-import { fullName } from "@/content/portfolio";
+import { fullName, projects, site } from "@/content/portfolio";
+import { shareSize } from "@/lib/share";
 
-export const shareSize = { width: 1200, height: 630 };
+/* Ordinary .png files, not Next's opengraph-image convention: those addresses
+   have no extension, and a file host would not know that they are images. */
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
+const cards = new Map([
+  ["home.png", { title: fullName, detail: site.role }],
+  ...projects.map((p) => [`${p.slug}.png`, { title: p.title, detail: `${p.discipline}. ${fullName}` }] as const),
+]);
+
+export const generateStaticParams = () => [...cards.keys()].map((file) => ({ file }));
 
 /** The grid at its focus, the same figure the contact chapter resolves to. */
-export function shareImage(title: string, detail: string) {
+export async function GET(_: Request, { params }: RouteContext<"/share/[file]">) {
+  const { title, detail } = cards.get((await params).file)!;
   const focus = { x: 930, y: 410 };
   return new ImageResponse(
     (
@@ -17,7 +29,7 @@ export function shareImage(title: string, detail: string) {
           })}
         </svg>
         <div style={{ display: "flex", fontSize: title.length > 18 ? 92 : 124, lineHeight: 1, letterSpacing: -4, maxWidth: 900 }}>{title}</div>
-        <div style={{ display: "flex", fontSize: 34, maxWidth: 800 }}>{title === fullName ? detail : `${detail}. ${fullName}`}</div>
+        <div style={{ display: "flex", fontSize: 34, maxWidth: 800 }}>{detail}</div>
       </div>
     ),
     shareSize,

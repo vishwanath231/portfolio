@@ -4,12 +4,13 @@ import localFont from "next/font/local";
 import { Cursor } from "@/components/Cursor";
 import { Header } from "@/components/Header";
 import { Index } from "@/components/Index";
-import { Opening } from "@/components/Opening";
+import { Opening, OpeningScript } from "@/components/Opening";
 import { Settle } from "@/components/Settle";
 import { SignalField } from "@/components/SignalField";
 import { TransitionProvider } from "@/components/Transition";
 import { fullName, site } from "@/content/portfolio";
 import { settleEarly } from "@/lib/settle";
+import { shareImage } from "@/lib/share";
 import "./globals.css";
 
 const grotesk = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-grotesk", preload: false });
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${fullName}, ${site.role}`, template: `%s, ${fullName}` },
   description: site.description,
-  openGraph: { type: "website", siteName: fullName },
+  openGraph: { type: "website", siteName: fullName, images: shareImage("home", `${fullName}, ${site.role}`) },
   twitter: { card: "summary_large_image" },
 };
 
@@ -43,9 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <script type="module" dangerouslySetInnerHTML={{ __html: settleEarly }} />
         <a className="skip" href="#main">Skip to content</a>
-        <Opening face={`800 1em ${name.style.fontFamily}`}>
-          <SignalField />
-        </Opening>
+        <Opening />
+        <SignalField />
         <Header />
         <Index />
         <TransitionProvider>
@@ -53,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </TransitionProvider>
         <Cursor />
         <Settle />
+        <OpeningScript face={`800 1em ${name.style.fontFamily}`} />
       </body>
     </html>
   );

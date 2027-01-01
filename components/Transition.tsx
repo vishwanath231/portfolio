@@ -95,7 +95,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       return disturb(6);
     }
     const landing = page.current?.querySelector<HTMLElement>("[data-landing]");
-    if (pathname !== current.href || !landing) return end();
+    if (pathname.replace(/\/$/, "") !== current.href || !landing) return end();
 
     window.scrollTo({ top: 0, behavior: "instant" });
     const copy = page.current!.querySelectorAll("[data-arrive]");

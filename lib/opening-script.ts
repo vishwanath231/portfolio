@@ -18,8 +18,8 @@ export function playOpening(event: string, limit: number, face: string) {
     if (
       location.pathname !== "/" ||
       location.hash ||
-      // React got here first, so the page is already up and running.
-      field.querySelector("[data-live]") ||
+      // Too late: the page has been on screen, and its entrance has begun.
+      performance.getEntriesByType("paint").some((paint) => performance.now() - paint.startTime > 200) ||
       visit?.type !== "navigate" ||
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
       sessionStorage.getItem("opened")
@@ -61,28 +61,22 @@ export function playOpening(event: string, limit: number, face: string) {
     }
   };
 
-  // Progress: the three things the hero needs. The stylesheets are the first, and
-  // have loaded by now because this script waits for them.
-  let step = 1;
+  // Progress: the three things the hero needs. The stylesheets and the page itself
+  // are in by now, because this script waits for both.
+  let step = 2;
   let shown = 0;
   const show = () => {
     if (!shown) return;
     shown = performance.now();
     layer.style.setProperty("--step", `${step}`);
   };
-  const ready = Promise.all(
-    [
-      document.readyState === "loading"
-        ? new Promise((done) => document.addEventListener("DOMContentLoaded", done, { once: true }))
-        : Promise.resolve(),
-      document.fonts.load(face, "VA"),
-    ].map((asset: Promise<unknown>) =>
-      asset.catch(() => {}).then(() => {
-        step++;
-        show();
-      }),
-    ),
-  );
+  const ready = document.fonts
+    .load(face, "VA")
+    .catch(() => {})
+    .then(() => {
+      step = 3;
+      show();
+    });
 
   // Two strokes for the V, two for the A, and the progress line that becomes its crossbar.
   const parts = Array.from(layer.querySelectorAll<HTMLElement>("i"));

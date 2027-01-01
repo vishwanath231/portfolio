@@ -5,7 +5,8 @@ Next.js, TypeScript and GSAP. The layout grid is drawn as strings under tension:
 ```
 npm install
 npm run dev        # http://localhost:3000
-npm run build && npm start
+npm run build      # writes the site to out/
+npm start          # shows out/ at http://localhost:3000
 npm run typecheck
 npm run lint
 ```
@@ -38,9 +39,10 @@ Each project has a `reveal` (how its demo arrives: `mask`, `depth`, `aperture` o
 
 | File | Notes |
 | --- | --- |
-| `public/media/portrait.webp` | The portrait, a cut-out with a transparent background. To replace it, run `npm run portrait -- "New photo.png"`, then update its `alt` text in `content/portfolio.ts` |
+| `public/media/portrait-*.avif`, `portrait.webp` | The portrait, a cut-out with a transparent background, in three sizes and a fallback for older browsers. To replace it, run `npm run portrait -- "New photo.png"`, then update its `alt` text in `content/portfolio.ts` |
 | `public/media/grain.png` | Film grain tile |
 | `public/Vishwanath-A-Resume.pdf` | Public résumé, generated |
+| `app/share/[file]/route.tsx` | Draws the social images during the build |
 
 Colours, type sizes and spacing are variables at the top of `app/globals.css`.
 
@@ -73,4 +75,33 @@ Without JavaScript, the content, results and links still work.
 
 ## Deployment
 
-The pages are static. On Vercel, import the repository and keep the defaults. Anywhere else with Node.js, run `npm run build` and `npm start`. Image resizing needs the Node.js server, so a plain file host will not work without changes.
+`npm run build` writes plain files to `out/`, so the site needs no server. It is set up for Azure Static Web Apps connected to GitHub.
+
+1. Push the repository to GitHub.
+2. In the Azure portal, create a Static Web App. Choose GitHub as the source, then this repository and its branch.
+3. Under Build Details, enter:
+
+   | Setting | Value |
+   | --- | --- |
+   | Build Presets | Custom |
+   | App location | `/` |
+   | Api location | leave empty |
+   | Output location | `out` |
+
+4. Azure commits a workflow to `.github/workflows/`. Pull it, and add the last two lines below to its "Build And Deploy" step, level with `with:`. Without them, Azure may treat the site as a Next.js server app.
+
+   ```yaml
+           uses: Azure/static-web-apps-deploy@v1
+           with:
+             # leave what Azure wrote here
+           env:
+             IS_STATIC_EXPORT: true
+   ```
+
+5. Set `site.url` in `content/portfolio.ts` to the address Azure gives the site, or to your own domain. Commit and push both changes.
+
+After that, every push to the branch updates the site.
+
+- `public/staticwebapp.config.json` holds the Azure settings: the 404 page, caching, file types and two security headers.
+- `engines` in `package.json` sets the Node.js version Azure builds with. Azure picks the newest version the range allows and has rejected versions it does not support yet, so keep it to one major version. On a newer Node.js, npm prints a harmless `EBADENGINE` warning.
+- A build made on Windows misnames a few preload files, which shows as 404s in the browser console when a project opens. The pages still work, and Azure builds on Linux, where the names are right.
