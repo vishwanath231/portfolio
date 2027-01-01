@@ -12,7 +12,7 @@
  */
 export const OPENING_EVENT = "opening";
 
-/** Longest wait for the type, in ms. After that the hero enters in its fallback font. */
+/** Longest wait for the type once the page is on screen, in ms. After that the hero enters in its fallback font. */
 export const OPENING_LIMIT = 1500;
 
 /** True while the initials are not yet part of the hero. */

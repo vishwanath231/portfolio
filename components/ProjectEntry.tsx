@@ -44,9 +44,7 @@ export function ProjectEntry({ project, index }: { project: Project; index: numb
 
       <ul className={styles.metrics}>
         {project.metrics.map((metric) => (
-          <li key={metric.label}>
-            <Metric metric={metric} large={project.demo === "system"} />
-          </li>
+          <li key={metric.label}><Metric metric={metric} /></li>
         ))}
       </ul>
     </article>

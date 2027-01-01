@@ -104,7 +104,7 @@
   grid-column: 7 / -1;
 }
 
-/* 04: the flagship. Title first, then the system, then results at full width. */
+/* 04: the flagship. Title first, then the system, then five results in a row. */
 .slit .heading {
   grid-column: 1 / span 8;
   grid-row: 1;
@@ -119,8 +119,42 @@
 }
 
 .slit .metrics {
-  grid-template-columns: 1fr;
-  gap: clamp(2rem, 6vh, 4rem);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* No room for five: the two counts, then the three percentages at one scale. */
+@media (max-width: 1199px) {
+  .slit .metrics {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .slit .metrics li {
+    grid-column: span 2;
+  }
+
+  .slit .metrics li:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+
+/* Labels go under the numbers, and the lines stay level. */
+@media (max-width: 767px) {
+  .slit .metrics li > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .slit .metrics p {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+  }
+
+  .slit .metrics p > :last-child {
+    font-size: 0.875rem;
+  }
 }
 
 @media (min-width: 768px) and (max-width: 1199px) {

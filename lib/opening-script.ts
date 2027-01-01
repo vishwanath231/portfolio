@@ -18,11 +18,11 @@ export function playOpening(event: string, limit: number, face: string) {
     if (
       location.pathname !== "/" ||
       location.hash ||
-      // Too late: the page has been on screen, and its entrance has begun.
-      performance.getEntriesByType("paint").some((paint) => performance.now() - paint.startTime > 200) ||
       visit?.type !== "navigate" ||
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      sessionStorage.getItem("opened")
+      sessionStorage.getItem("opened") ||
+      // Too late: the page is already up, and its first letter is about to enter.
+      Number(document.querySelector("[data-letter]")?.getAnimations()[0]?.currentTime) > 200
     ) return;
     sessionStorage.setItem("opened", "1");
   } catch {
@@ -102,10 +102,7 @@ export function playOpening(event: string, limit: number, face: string) {
       ];
       return { transform: `matrix(${matrix.map((n) => n.toFixed(5))})`, opacity: fade + (1 - fade) * ease(t) };
     });
-    const animation = part.animate(keyframes, { fill: "forwards", ...timing });
-    // One clock for all five, or the strokes of a letter can drift apart under load.
-    animation.startTime = document.timeline.currentTime;
-    return animation.finished;
+    return part.animate(keyframes, { fill: "forwards", ...timing });
   };
 
   let home: Frame[] = [];
@@ -140,14 +137,22 @@ export function playOpening(event: string, limit: number, face: string) {
     layer.style.setProperty("--bar", `${y + BAR * size}px`);
 
     const delay = 170;
-    setTimeout(guard(() => layer.dataset.opening === "hold" && stage("weave")), delay);
-    return Promise.all(
-      middle.map((x, i) => {
-        const frame = home[i >> 1];
-        const string: Stroke = [(x - 0.5 - frame[0]) / size, -y / size, 0, 1 / size, height / size];
-        return move(parts[i], frame, frame, (t) => mix(string, woven[i], ease(t)), { duration: 270, delay }, 0.17);
-      }),
-    );
+    const strokes = middle.map((x, i) => {
+      const frame = home[i >> 1];
+      const string: Stroke = [(x - 0.5 - frame[0]) / size, -y / size, 0, 1 / size, height / size];
+      return move(parts[i], frame, frame, (t) => mix(string, woven[i], ease(t)), { duration: 270, delay }, 0.17);
+    });
+    // The browser starts these with the first frame it gets on screen, which can be
+    // long after this on a cold start. Everything is timed from there.
+    return strokes[0].ready
+      .then(
+        guard(() => {
+          clearTimeout(deadline);
+          deadline = setTimeout(leave, limit);
+          setTimeout(guard(() => layer.dataset.opening === "hold" && stage("weave")), delay);
+        }),
+      )
+      .then(() => Promise.all(strokes.map((stroke) => stroke.finished)));
   };
 
   /** Where a letter of the hero sits. `gx` and `gy` are the glyph's centre from its origin, in em. */
@@ -195,7 +200,7 @@ export function playOpening(event: string, limit: number, face: string) {
     step = 4;
     setTimeout(guard(show), Math.max(0, 120 - (performance.now() - shown)));
     stage("launch");
-    Promise.all([
+    const flight = [
       ...woven.map((stroke, i) =>
         move(parts[i], home[i >> 1], frames[i >> 1], (t) => mix(stroke, glyph[i], ease(t)), { duration: i < 2 ? 460 : 540 }),
       ),
@@ -211,7 +216,10 @@ export function playOpening(event: string, limit: number, face: string) {
         },
         { duration: 540 },
       ),
-    ]).then(
+    ];
+    // One clock for all five, or the strokes of a letter can drift apart under load.
+    for (const part of flight) part.startTime = document.timeline.currentTime;
+    Promise.all(flight.map((part) => part.finished)).then(
       guard(() => {
         stage("land");
         // By now every entrance in the hero has finished.
