@@ -42,7 +42,7 @@
     animation: show 400ms 480ms var(--ease-out) backwards;
   }
 
-  :global(:is([data-opening="hold"], [data-opening="weave"])) ~ * :is(.name, .nav) {
+  :global([data-opening="hold"]) ~ * :is(.name, .nav) {
     animation-play-state: paused;
   }
 }

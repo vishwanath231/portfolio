@@ -132,13 +132,13 @@
 
 /* The opening (lib/opening.ts). The notes and the introduction are not part of
    it: they are there to read while the rest loads. */
-:global(:is([data-opening="hold"], [data-opening="weave"])) ~ * :is(.first > span, .tagline span, .hint) {
+:global([data-opening="hold"]) ~ * :is(.first > span, .tagline span, .hint) {
   animation-play-state: paused;
 }
 
 /* Too short for the notes and the initials together. */
 @media (max-height: 32rem) and (orientation: landscape) {
-  :global(:is([data-opening="hold"], [data-opening="weave"])) ~ * .notes p {
+  :global([data-opening="hold"]) ~ * .notes p {
     animation-play-state: paused;
   }
 }

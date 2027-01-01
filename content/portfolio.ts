@@ -41,7 +41,7 @@ export type Project = {
 
 export const site = {
   /** Production URL, no trailing slash. Used for canonical links and the sitemap. */
-  url: "https://example.com",
+  url: "https://kind-tree-0d99a9200.4.azurestaticapps.net",
   name: { first: "Vishwanath", last: "A." },
   role: "Full-Stack Developer",
   focus: ["AI automation", "Cloud-native architecture", "Enterprise systems", "IoT"],

@@ -13,6 +13,9 @@ type Stroke = [x: number, y: number, lean: number, width: number, height: number
 export function playOpening(event: string, limit: number, face: string) {
   const layer = document.querySelector<HTMLElement>("[data-opening-layer]")!;
   const field = layer.nextElementSibling!;
+  const began = performance.now();
+  /** The page was already up when this script ran, and the hero is about to enter, or has. */
+  const late = () => performance.getEntriesByType("paint").some((paint) => began - paint.startTime > 200);
   try {
     const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
     if (
@@ -21,8 +24,7 @@ export function playOpening(event: string, limit: number, face: string) {
       visit?.type !== "navigate" ||
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
       sessionStorage.getItem("opened") ||
-      // Too late: the page is already up, and its first letter is about to enter.
-      Number(document.querySelector("[data-letter]")?.getAnimations()[0]?.currentTime) > 200
+      late()
     ) return;
     sessionStorage.setItem("opened", "1");
   } catch {
@@ -136,7 +138,7 @@ export function playOpening(event: string, limit: number, face: string) {
     ];
     layer.style.setProperty("--bar", `${y + BAR * size}px`);
 
-    const delay = 170;
+    const delay = 170; // as in SignalField.module.css, where the borrowed lines leave the grid
     const strokes = middle.map((x, i) => {
       const frame = home[i >> 1];
       const string: Stroke = [(x - 0.5 - frame[0]) / size, -y / size, 0, 1 / size, height / size];
@@ -149,7 +151,6 @@ export function playOpening(event: string, limit: number, face: string) {
         guard(() => {
           clearTimeout(deadline);
           deadline = setTimeout(leave, limit);
-          setTimeout(guard(() => layer.dataset.opening === "hold" && stage("weave")), delay);
         }),
       )
       .then(() => Promise.all(strokes.map((stroke) => stroke.finished)));
@@ -231,6 +232,8 @@ export function playOpening(event: string, limit: number, face: string) {
 
   requestAnimationFrame(
     guard(() => {
+      // Chrome can be behind with the news. Nothing has been drawn since "hold", so it never shows.
+      if (late()) return leave();
       void getComputedStyle(parts[4]).transform; // Commit the empty state, so the first step rolls in.
       const formed = weave();
       shown = 1;

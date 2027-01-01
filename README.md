@@ -13,7 +13,7 @@ npm run lint
 
 ## Before you publish
 
-1. Set `site.url` in `content/portfolio.ts` to the real address. It is still `https://example.com`. Canonical links, the sitemap and social images use it.
+1. If the address changes, for example to your own domain, update `site.url` in `content/portfolio.ts`. Canonical links, the sitemap and social images use it.
 2. Open the LinkedIn link yourself. LinkedIn blocks automated checks.
 3. Keep `VishwanathA_Resume.pdf` out of any public repository. It contains a phone number. The site does not serve it, because only `public/` is served.
 
@@ -75,7 +75,7 @@ Without JavaScript, the content, results and links still work.
 
 ## Deployment
 
-`npm run build` writes plain files to `out/`, so the site needs no server. It is set up for Azure Static Web Apps connected to GitHub.
+`npm run build` writes plain files to `out/`, so the site needs no server. It is set up for Azure Static Web Apps connected to GitHub, and is live at https://kind-tree-0d99a9200.4.azurestaticapps.net. To set it up again:
 
 1. Push the repository to GitHub.
 2. In the Azure portal, create a Static Web App. Choose GitHub as the source, then this repository and its branch.
@@ -88,20 +88,12 @@ Without JavaScript, the content, results and links still work.
    | Api location | leave empty |
    | Output location | `out` |
 
-4. Azure commits a workflow to `.github/workflows/`. Pull it, and add the last two lines below to its "Build And Deploy" step, level with `with:`. Without them, Azure may treat the site as a Next.js server app.
-
-   ```yaml
-           uses: Azure/static-web-apps-deploy@v1
-           with:
-             # leave what Azure wrote here
-           env:
-             IS_STATIC_EXPORT: true
-   ```
-
-5. Set `site.url` in `content/portfolio.ts` to the address Azure gives the site, or to your own domain. Commit and push both changes.
+4. Azure commits a workflow to `.github/workflows/` and deploys the site. Pull that commit before your next push.
+5. Set `site.url` in `content/portfolio.ts` to the address Azure gives the site, or to your own domain. Commit and push.
 
 After that, every push to the branch updates the site.
 
+- Microsoft's guide also sets `IS_STATIC_EXPORT: true` in the workflow. This site deploys correctly without it.
 - `public/staticwebapp.config.json` holds the Azure settings: the 404 page, caching, file types and two security headers.
 - `engines` in `package.json` sets the Node.js version Azure builds with. Azure picks the newest version the range allows and has rejected versions it does not support yet, so keep it to one major version. On a newer Node.js, npm prints a harmless `EBADENGINE` warning.
 - A build made on Windows misnames a few preload files, which shows as 404s in the browser console when a project opens. The pages still work, and Azure builds on Linux, where the names are right.

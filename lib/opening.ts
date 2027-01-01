@@ -4,8 +4,7 @@
  * data-opening on the layer in components/Opening.tsx. CSS and the code below
  * read it. (Not on <html>: React clears that once in development.)
  *
- *   hold    lines draw in, the hero's entrance waits
- *   weave   four grid lines are away forming the initials
+ *   hold    lines draw in and four of them form the initials, the hero's entrance waits
  *   launch  the initials fly to the hero, which starts its entrance
  *   land    the real letters take over from the strokes
  *   (none)  over, or never ran
